@@ -1,11 +1,12 @@
-# Aegypius
+<p align="center"><img src="docs/icon/AppIcon.svg" alt="Aegypius" width="128"></p>
 
-<img src="docs/icon/AppIcon.svg" alt="" width="96" align="right">
+<h1 align="center">Aegypius</h1>
 
-[日本語](README.ja.md)
-
-**[Download on the App Store](https://apps.apple.com/jp/app/aegypius/id6840519674?l=en-US)** · [Website](https://vulture.jp/en/aegypius/)
-
+<p align="center">
+  <a href="https://apps.apple.com/jp/app/aegypius/id6840519674?l=en-US"><img src="docs/badges/en.svg" alt="Download on the App Store" height="40"></a>
+  <br>
+  [日本語](README.ja.md) · <a href="https://vulture.jp/en/aegypius/">Website</a>
+</p>
 
 A Go editor for iPad. Programs run locally, interpreted by a patched
 [yaegi v2](https://github.com/traefik/yaegi).

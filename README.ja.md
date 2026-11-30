@@ -1,11 +1,12 @@
-# Aegypius
+<p align="center"><img src="docs/icon/AppIcon.svg" alt="Aegypius" width="128"></p>
 
-<img src="docs/icon/AppIcon.svg" alt="" width="96" align="right">
+<h1 align="center">Aegypius</h1>
 
-[English](README.md)
-
-**[App Store でダウンロード](https://apps.apple.com/jp/app/aegypius/id6840519674)** · [Webサイト](https://vulture.jp/aegypius/)
-
+<p align="center">
+  <a href="https://apps.apple.com/jp/app/aegypius/id6840519674"><img src="docs/badges/ja.svg" alt="App Store でダウンロード" height="40"></a>
+  <br>
+  [English](README.md) · <a href="https://vulture.jp/aegypius/">Webサイト</a>
+</p>
 
 iPad で使う Go のエディタです。プログラムは、パッチを当てた
 [yaegi v2](https://github.com/traefik/yaegi) のインタプリタでローカルに実行します。
