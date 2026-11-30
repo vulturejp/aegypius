@@ -1,0 +1,83 @@
+name: Aegypius
+options:
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: ja
+packages:
+  Runestone:
+    url: https://github.com/simonbs/Runestone
+    exactVersion: 0.5.2
+  TreeSitterLanguages:
+    url: https://github.com/simonbs/TreeSitterLanguages
+    exactVersion: 0.1.9
+targets:
+  App:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - Resources
+    configFiles:
+      Debug: Config/App.xcconfig
+      Release: Config/App.xcconfig
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: $(APP_DISPLAY_NAME)
+        # Languages without a translation fall back to English.
+        CFBundleDevelopmentRegion: en
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen:
+          UIImageName: LaunchLogo
+          UIColorName: LaunchBackground
+          UIImageRespectsSafeAreaInsets: true
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        # The app's folder in iCloud Drive ("iCloud Drive › <app name>").
+        # Xcode does not expand build settings in keys: this is
+        # iCloud.<PRODUCT_BUNDLE_IDENTIFIER> (Config/App.xcconfig).
+        NSUbiquitousContainers:
+          iCloud.jp.vulture.aegypius:
+            NSUbiquitousContainerIsDocumentScopePublic: true
+            NSUbiquitousContainerName: $(APP_DISPLAY_NAME)
+            NSUbiquitousContainerSupportedFolderLevels: Any
+        UIApplicationSupportsMultipleScenes: false
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.developer-tools
+        NSLocalNetworkUsageDescription: "Go のプログラムが同じネットワーク上の機器と通信するために使います。"
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    entitlements:
+      path: Generated/App.entitlements
+      properties:
+        com.apple.developer.icloud-container-identifiers:
+          - iCloud.$(PRODUCT_BUNDLE_IDENTIFIER)
+        com.apple.developer.ubiquity-container-identifiers:
+          - iCloud.$(PRODUCT_BUNDLE_IDENTIFIER)
+        com.apple.developer.icloud-services:
+          - CloudDocuments
+    settings:
+      base:
+        PRODUCT_NAME: $(APP_PRODUCT_NAME)
+        TARGETED_DEVICE_FAMILY: "2"
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_USER_SCRIPT_SANDBOXING: true
+        OTHER_LDFLAGS: ["-lresolv"]
+        SWIFT_EMIT_LOC_STRINGS: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    dependencies:
+      - package: Runestone
+      - package: TreeSitterLanguages
+        product: TreeSitterGo
+      - package: TreeSitterLanguages
+        product: TreeSitterGoQueries
+      - framework: ../build/Playground.xcframework
+        embed: false

@@ -1,0 +1,680 @@
+diff --git a/stdsyms/xsys_unix_darwin_amd64.go b/stdsyms/xsys_unix_darwin_amd64.go
+index f96cb88..7354206 100644
+--- a/stdsyms/xsys_unix_darwin_amd64.go
++++ b/stdsyms/xsys_unix_darwin_amd64.go
+@@ -247,10 +247,6 @@ func init() {
+ 			"SysctlUint32":                 reflect.ValueOf(unix.SysctlUint32),
+ 			"SysctlUint32Args":             reflect.ValueOf(unix.SysctlUint32Args),
+ 			"SysctlUint64":                 reflect.ValueOf(unix.SysctlUint64),
+-			"SysvShmAttach":                reflect.ValueOf(unix.SysvShmAttach),
+-			"SysvShmCtl":                   reflect.ValueOf(unix.SysvShmCtl),
+-			"SysvShmDetach":                reflect.ValueOf(unix.SysvShmDetach),
+-			"SysvShmGet":                   reflect.ValueOf(unix.SysvShmGet),
+ 			"TimeToTimespec":               reflect.ValueOf(unix.TimeToTimespec),
+ 			"TimespecToNsec":               reflect.ValueOf(unix.TimespecToNsec),
+ 			"TimevalToNsec":                reflect.ValueOf(unix.TimevalToNsec),
+diff --git a/stdsyms/xsys_unix_darwin_arm64.go b/stdsyms/xsys_unix_darwin_arm64.go
+index 575ac15..f12e163 100644
+--- a/stdsyms/xsys_unix_darwin_arm64.go
++++ b/stdsyms/xsys_unix_darwin_arm64.go
+@@ -247,10 +247,6 @@ func init() {
+ 			"SysctlUint32":                 reflect.ValueOf(unix.SysctlUint32),
+ 			"SysctlUint32Args":             reflect.ValueOf(unix.SysctlUint32Args),
+ 			"SysctlUint64":                 reflect.ValueOf(unix.SysctlUint64),
+-			"SysvShmAttach":                reflect.ValueOf(unix.SysvShmAttach),
+-			"SysvShmCtl":                   reflect.ValueOf(unix.SysvShmCtl),
+-			"SysvShmDetach":                reflect.ValueOf(unix.SysvShmDetach),
+-			"SysvShmGet":                   reflect.ValueOf(unix.SysvShmGet),
+ 			"TimeToTimespec":               reflect.ValueOf(unix.TimeToTimespec),
+ 			"TimespecToNsec":               reflect.ValueOf(unix.TimespecToNsec),
+ 			"TimevalToNsec":                reflect.ValueOf(unix.TimevalToNsec),
+diff --git a/stdsyms/xsys_unix_darwin_sysvshm.go b/stdsyms/xsys_unix_darwin_sysvshm.go
+new file mode 100644
+index 0000000..a39eb49
+--- /dev/null
++++ b/stdsyms/xsys_unix_darwin_sysvshm.go
+@@ -0,0 +1,23 @@
++//go:build darwin && !ios
++
++// Patched for iOS: golang.org/x/sys/unix has no SysV shared memory functions
++// for GOOS=ios, so they are registered only on macOS (see the generated
++// xsys_unix_darwin_*.go files, which run their init first).
++
++package stdsyms
++
++import (
++	"reflect"
++
++	"golang.org/x/sys/unix"
++)
++
++func init() {
++	if XSysUnix == nil {
++		return
++	}
++	XSysUnix.Funcs["SysvShmAttach"] = reflect.ValueOf(unix.SysvShmAttach)
++	XSysUnix.Funcs["SysvShmCtl"] = reflect.ValueOf(unix.SysvShmCtl)
++	XSysUnix.Funcs["SysvShmDetach"] = reflect.ValueOf(unix.SysvShmDetach)
++	XSysUnix.Funcs["SysvShmGet"] = reflect.ValueOf(unix.SysvShmGet)
++}
+diff --git a/stdtypes/stdtypes.go b/stdtypes/stdtypes.go
+index cbd6f7f..4cfe9d6 100644
+--- a/stdtypes/stdtypes.go
++++ b/stdtypes/stdtypes.go
+@@ -100,7 +100,11 @@ func decode(data []byte) (*Universe, error) {
+ 	if header[0] != "govm-stdtypes 3" {
+ 		return nil, fmt.Errorf("stdtypes: unknown format %q", header[0])
+ 	}
+-	if want := runtime.GOOS + "/" + runtime.GOARCH; header[2] != want {
++	goos := runtime.GOOS
++	if goos == "ios" { // patched: iOS uses the darwin data (GOOS=ios matches darwin)
++		goos = "darwin"
++	}
++	if want := goos + "/" + runtime.GOARCH; header[2] != want {
+ 		return nil, fmt.Errorf("stdtypes: data for %s, running on %s", header[2], want)
+ 	}
+ 	if v := Release(runtime.Version()); header[1] != v {
+diff --git a/vm/callmain.go b/vm/callmain.go
+new file mode 100644
+index 0000000..acc701f
+--- /dev/null
++++ b/vm/callmain.go
+@@ -0,0 +1,68 @@
++package vm
++
++// Patched in for the iPad app: run the main function of a loaded main
++// package (Load has already run the package initialization), like RunMain
++// but without the go command and with a context to cancel it.
++
++import (
++	"context"
++	"errors"
++	"math"
++)
++
++// CallMain calls func main of the plugin's package, which must be package
++// main. It returns a *PanicError (with the traceback of the interpreted
++// frames) for an unrecovered panic, an error wrapping ErrCanceled when c
++// stops it, ErrStackOverflow or ErrBudget, or nil.
++func (p *Plugin) CallMain(c context.Context) (err error) {
++	fn := p.Pkg.Func("main")
++	if p.Pkg.Pkg.Name() != "main" || fn == nil {
++		return errors.New("not a main package")
++	}
++	m := p.M
++	if m.refused() {
++		return errors.New("vm: plugin refused")
++	}
++	// mainCtx, with an account that the context cancels (mainCtx has none).
++	cx := &ctx{m: m, limit: math.MaxInt64, maxFrames: m.MaxDepth, kind: ctxMain}
++	cx.owned = m.newAccount(m.cancelCtx(c))
++	cx.useAcct(cx.owned)
++	if cx.owned != nil {
++		defer cx.owned.close()
++	}
++	// A native call waiting on the network does not see c: close the
++	// program's sockets when c is done (netclose.go).
++	stopNet := context.AfterFunc(c, m.closeNet)
++	defer stopNet()
++	m.inflight.Add(1)
++	defer m.inflight.Add(-1)
++	defer func() {
++		if r := recover(); r != nil {
++			switch r {
++			case errCanceledHard:
++				r = ErrCanceled
++			case errClosedHard:
++				r = ErrClosed
++			}
++			if r == errGoexit {
++				err = &GoexitError{m: m}
++				return
++			}
++			if e, ok := r.(error); ok {
++				if errors.Is(e, ErrCanceled) || errors.Is(e, ErrStackOverflow) || errors.Is(e, ErrBudget) {
++					err = e
++					return
++				}
++				var ce *CompileError
++				if errors.As(e, &ce) {
++					err = ce
++					return
++				}
++			}
++			err = &PanicError{Value: r, Trace: cx.traceback()}
++		}
++	}()
++	m.compileAhead(p.Pkg)
++	cx.runMain(m.funcOf(fn))
++	return nil
++}
+diff --git a/vm/close.go b/vm/close.go
+index dd01787..6f63c10 100644
+--- a/vm/close.go
++++ b/vm/close.go
+@@ -97,6 +97,7 @@ func (m *Machine) Close() {
+ 		close(*c)
+ 	}
+ 	m.closeInstances()
++	m.closeNet() // Patched: sockets and servers of the program (netclose.go)
+ 	if q := m.mem; q != nil {
+ 		// Nothing of the plugin may allocate any more: forget the counted
+ 		// objects, so that the quota does not keep their weak pointers.
+diff --git a/vm/compile.go b/vm/compile.go
+index 7f5e536..3ae207f 100644
+--- a/vm/compile.go
++++ b/vm/compile.go
+@@ -8,6 +8,7 @@ import (
+ 	"go/types"
+ 	"io"
+ 	"math"
++	"os"
+ 	"reflect"
+ 	"sync"
+ 	"sync/atomic"
+@@ -184,6 +185,9 @@ type Machine struct {
+ 	// fmaps are the open files and the mappings of the plugin, for Flock
+ 	// and Mmap of the golang.org/x/sys/unix subset (filemap.go).
+ 	fmaps fileMaps
++	// nets are the sockets and servers of the program, closed when it is
++	// stopped (netclose.go, patched).
++	nets netCloser
+ 	// env is the environment copy of SetEnv (nil: the environment of the
+ 	// process).
+ 	env *vmEnv
+@@ -192,8 +196,10 @@ type Machine struct {
+ 	onMissingEnv func(name string)
+ 	// flagSt: os.Args, flag.CommandLine and flag.Usage of a restricted
+ 	// machine (exit.go), made at the first use.
+-	flagOnce sync.Once
+-	flagSt   *flagState
++	flagOnce  sync.Once
++	args      []string // Options.Args (nil: a copy of the host's os.Args)
++	stdinFile *os.File // Options.Stdin (nil: the host's os.Stdin)
++	flagSt    *flagState
+ 	// regs: the process-wide registries of the standard library of a
+ 	// restricted machine (hostregs.go), made at the first use.
+ 	regsOnce sync.Once
+@@ -858,6 +864,9 @@ type invokeSite struct {
+ 	id   string
+ 	args []int32
+ 	sig  *types.Signature
++	// track: native results to close when the program stops (netclose.go,
++	// patched); such calls skip the fast paths.
++	track bool
+ 	// hit: the first interpreted dynamic type seen at this site and its
+ 	// method, so the common monomorphic site skips the method map.
+ 	hit atomic.Pointer[invokeHit]
+@@ -2056,6 +2065,7 @@ func (c *compiler) call(v *ssa.Call) {
+ 		c.emit(Instr{Op: OpInvoke, A: dst, B: c.reg(cc.Value), X: &invokeSite{
+ 			name: cc.Method.Name(), id: cc.Method.Id(), args: c.regList(cc.Args), sig: cc.Method.Type().(*types.Signature),
+ 			memCheck: c.m.mem != nil && nativeMemMethodNames[cc.Method.Name()],
++			track:    c.m.restricted && trackSig(cc.Method.Type().(*types.Signature)), // Patched: netclose.go
+ 		}})
+ 		return
+ 	}
+diff --git a/vm/exec.go b/vm/exec.go
+index f6b5904..e17b3cd 100644
+--- a/vm/exec.go
++++ b/vm/exec.go
+@@ -1069,7 +1069,7 @@ func (cx *ctx) exec(pc int) Value {
+ 						}
+ 					}
+ 					cx.charge(nativeCallSteps)
+-					if optFastNative {
++					if optFastNative && !s.track { // Patched: tracked calls take callNativeMethod (netclose.go)
+ 						s.once.Do(func() { s.fast = m.fastInvoke(s.name) })
+ 						if s.fast != nil {
+ 							if r, ok := s.fast(natAny(regs[in.B]), regs, argRegs); ok {
+diff --git a/vm/exit.go b/vm/exit.go
+index 2db3f83..6090c9c 100644
+--- a/vm/exit.go
++++ b/vm/exit.go
+@@ -242,11 +242,17 @@ type flagState struct {
+ func (m *Machine) flags() *flagState {
+ 	m.flagOnce.Do(func() {
+ 		st := &flagState{args: append([]string(nil), os.Args...)}
++		if m.args != nil {
++			st.args = append([]string(nil), m.args...)
++		}
+ 		name := ""
+ 		if len(st.args) > 0 {
+ 			name = st.args[0]
+ 		}
+ 		st.commandLine = restrictedNewFlagSet(name, flag.ExitOnError)
++		if m.stderr != nil { // patched: flag errors and usage go to the program's stderr
++			st.commandLine.SetOutput(m.stderr)
++		}
+ 		st.commandLine.Usage = func() { st.usage() } // flag's commandLineUsage
+ 		st.usage = func() {
+ 			fmt.Fprintf(st.commandLine.Output(), "Usage of %s:\n", st.args[0])
+diff --git a/vm/features.go b/vm/features.go
+index 221c630..403947b 100644
+--- a/vm/features.go
++++ b/vm/features.go
+@@ -266,7 +266,10 @@ func (m *Machine) runGoroutine(d deferred, sub *ctx) {
+ 				return // runtime.Goexit, or the call was canceled: the deferred calls ran
+ 			}
+ 			if m.GoPanic != nil {
+-				m.goPanic(r)
++				m.countFault(r)
++				// Patched for the iPad app: a *PanicError with the traceback
++				// of the goroutine, so the host can show where it panicked.
++				m.GoPanic(&PanicError{Value: r, Trace: sub.traceback()})
+ 				return
+ 			}
+ 			fmt.Fprintln(os.Stderr, panicLine(r))
+diff --git a/vm/hostregs.go b/vm/hostregs.go
+index 135c4c9..121e38b 100644
+--- a/vm/hostregs.go
++++ b/vm/hostregs.go
+@@ -684,11 +684,19 @@ func (m *Machine) httpFunc(name string) any {
+ 		return func(pattern string, h http.Handler) { st.mux.Handle(pattern, h) }
+ 	case "HandleFunc":
+ 		return func(pattern string, h func(http.ResponseWriter, *http.Request)) { st.mux.HandleFunc(pattern, h) }
++	// Patched (netclose.go): the server these functions make is recorded,
++	// as the servers the program passes to native code are.
+ 	case "ListenAndServe":
+-		return func(addr string, h http.Handler) error { return http.ListenAndServe(addr, st.or(h)) }
++		return func(addr string, h http.Handler) error {
++			s := &http.Server{Addr: addr, Handler: st.or(h)}
++			m.trackNative(reflect.ValueOf(s))
++			return s.ListenAndServe()
++		}
+ 	case "ListenAndServeTLS":
+ 		return func(addr, cert, key string, h http.Handler) error {
+-			return http.ListenAndServeTLS(addr, cert, key, st.or(h))
++			s := &http.Server{Addr: addr, Handler: st.or(h)}
++			m.trackNative(reflect.ValueOf(s))
++			return s.ListenAndServeTLS(cert, key)
+ 		}
+ 	case "Serve":
+ 		return func(l net.Listener, h http.Handler) error { return http.Serve(l, st.or(h)) }
+diff --git a/vm/native.go b/vm/native.go
+index 5286936..b37bccc 100644
+--- a/vm/native.go
++++ b/vm/native.go
+@@ -227,6 +227,9 @@ type nativeSite struct {
+ 	// of the []byte and string arguments, and the steps per 64 bytes.
+ 	byteArgs []int32
+ 	byteMul  int64
++	// track: the call hands out values to close when the program stops
++	// (netclose.go, patched).
++	track bool
+ }
+ 
+ func tupleTypes(t *types.Tuple) []types.Type {
+@@ -255,9 +258,18 @@ func (m *Machine) nativeSite(f *ssa.Function, args []int32) *nativeSite {
+ 		s.deep = m.deepPrinter(f, s)
+ 	}
+ 	s.weigh(f)
++	s.track = m.restricted && trackSig(sig) // Patched: netclose.go
+ 	return s
+ }
+ 
++// callSite is callRV, recording the values of netclose.go (patched).
++func (m *Machine) callSite(s *nativeSite, fn reflect.Value, in []reflect.Value) []reflect.Value {
++	if s.track {
++		return m.callTracked(fn, in, s.vari)
++	}
++	return callRV(fn, in, s.vari)
++}
++
+ func callRV(fn reflect.Value, in []reflect.Value, variadic bool) []reflect.Value {
+ 	if variadic {
+ 		return fn.CallSlice(in)
+@@ -293,7 +305,7 @@ func (m *Machine) callNativeSite(s *nativeSite, regs []Value) Value {
+ 		s.once.Do(func() { s.fast = m.fastSite(s) })
+ 		// Method trampolines expect a native receiver, not an interpreted
+ 		// representation of the native type (http.Header{} is a *MapV).
+-		if s.fast != nil && (s.method == "" || !isMapV(regs[s.args[0]])) {
++		if s.fast != nil && !s.track && (s.method == "" || !isMapV(regs[s.args[0]])) {
+ 			return s.fast(regs, s.args)
+ 		}
+ 	}
+@@ -308,7 +320,7 @@ func (m *Machine) callNativeSlow(s *nativeSite, regs []Value) Value {
+ 		if in, ok := m.directArgs(s, regs, buf[:len(s.args)]); ok {
+ 			if s.method == "" {
+ 				defer m.flushShadows()
+-				return m.pack(callRV(s.fn, in, s.vari), s.results)
++				return m.pack(m.callSite(s, s.fn, in), s.results)
+ 			}
+ 			if t := in[0].Type(); !readsChans(t, s.method) && in[0].CanInterface() {
+ 				mf := s.mfn.Load()
+@@ -318,7 +330,7 @@ func (m *Machine) callNativeSlow(s *nativeSite, regs []Value) Value {
+ 				}
+ 				if mf.fn.IsValid() {
+ 					defer m.flushShadows()
+-					return m.pack(callRV(mf.fn, in, s.vari), s.results)
++					return m.pack(m.callSite(s, mf.fn, in), s.results)
+ 				}
+ 			}
+ 		}
+@@ -351,19 +363,28 @@ func (m *Machine) callNativeSlow(s *nativeSite, regs []Value) Value {
+ 			// mf.fn takes the receiver first: in lines up with its parameters.
+ 			m.realReflectArgs(mf.fn.Type(), in)
+ 			m.fitNativeArgs(mf.fn.Type(), 0, in, regs, s.args)
+-			return m.pack(callRV(mf.fn, in, s.vari), s.results)
++			return m.pack(m.callSite(s, mf.fn, in), s.results)
+ 		}
+ 		mv := in[0].MethodByName(s.method)
+ 		m.realReflectArgs(mv.Type(), in[1:])
+ 		m.fitNativeArgs(mv.Type(), 0, in[1:], regs, s.args[1:])
+-		return m.pack(callRV(mv, in[1:], s.vari), s.results)
++		return m.pack(m.callSite(s, mv, in[1:]), s.results)
+ 	}
+ 	if s.prints {
+ 		m.topPrintArgs(in, s.vari)
+ 	}
+ 	m.realReflectArgs(s.fn.Type(), in)
+ 	m.fitNativeArgs(s.fn.Type(), 0, in, regs, s.args)
+-	return m.pack(callRV(s.fn, in, s.vari), s.results)
++	return m.pack(m.callSite(s, s.fn, in), s.results)
++}
++
++// callInvoke is callRV for a method called through an interface,
++// recording the values of netclose.go (patched).
++func (m *Machine) callInvoke(sig *types.Signature, fn reflect.Value, in []reflect.Value) []reflect.Value {
++	if m.restricted && trackSig(sig) {
++		return m.callTracked(fn, in, sig.Variadic())
++	}
++	return callRV(fn, in, sig.Variadic())
+ }
+ 
+ // maxDirectArgs bounds the arguments of a native call made by directArgs.
+@@ -485,12 +506,12 @@ func (m *Machine) callNativeMethod(rv reflect.Value, name string, sig *types.Sig
+ 		all := append([]reflect.Value{rv}, in...)
+ 		m.realReflectArgs(mf.fn.Type(), all)
+ 		m.fitNativeArgs(mf.fn.Type(), 1, all[1:], regs, args)
+-		return m.pack(callRV(mf.fn, all, sig.Variadic()), tupleTypes(sig.Results()))
++		return m.pack(m.callInvoke(sig, mf.fn, all), tupleTypes(sig.Results()))
+ 	}
+ 	mv := rv.MethodByName(name)
+ 	m.realReflectArgs(mv.Type(), in)
+ 	m.fitNativeArgs(mv.Type(), 0, in, regs, args)
+-	return m.pack(callRV(mv, in, sig.Variadic()), tupleTypes(sig.Results()))
++	return m.pack(m.callInvoke(sig, mv, in), tupleTypes(sig.Results()))
+ }
+ 
+ // keepJSONResult, deferred by a native call of a json encoder with a keep
+diff --git a/vm/netclose.go b/vm/netclose.go
+new file mode 100644
+index 0000000..d001e63
+--- /dev/null
++++ b/vm/netclose.go
+@@ -0,0 +1,216 @@
++package vm
++
++// Patched in for the iPad app: when a program is stopped, the sockets,
++// pipes and servers it has are closed, as the system closes the
++// descriptors of a killed process.
++//
++// The cancellation of a call only reaches interpreted code and the waits
++// of the VM (channels, select, time.Sleep). A native call that waits on a
++// descriptor (Accept, Read on a connection or a pipe) never sees it, and
++// a server would keep its port. Closing the descriptor is what ends such
++// a wait in Go (http.Server.Shutdown does the same).
++//
++// Values are recorded by type, where they cross between the program and
++// native code (trackType): the results of native calls (net.Listen,
++// l.Accept, os.Pipe, io.Pipe, tls.Dial, ...) and the servers passed to them
++// (s.ListenAndServe(), httptest's Start). closeNet closes them when the
++// context of CallMain is done and in Machine.Close. Nothing is listed by
++// function, so every API that hands out these types is covered.
++//
++// Not covered (the host gives up waiting for such a program, see the
++// app's run loop): waits without a descriptor (sync.Mutex, WaitGroup,
++// Cond) and descriptors that native code keeps to itself (smtp.Dial before
++// it returns, the connections of an http.Transport the program made).
++
++import (
++	"go/types"
++	"io"
++	"net/http"
++	"net/http/httptest"
++	"reflect"
++	"sync"
++	"unsafe"
++	"weak"
++)
++
++type netCloser struct {
++	mu     sync.Mutex
++	open   map[uintptr]tracked
++	added  int
++	closed bool
++}
++
++// tracked is a recorded value: a weak pointer for pointer types (a value
++// that the program dropped is not kept alive), the value itself otherwise.
++type tracked struct {
++	t      reflect.Type
++	weak   weak.Pointer[byte]
++	strong reflect.Value
++}
++
++func (e tracked) value() (reflect.Value, bool) {
++	if e.strong.IsValid() {
++		return e.strong, true
++	}
++	p := e.weak.Value()
++	if p == nil {
++		return reflect.Value{}, false
++	}
++	return reflect.NewAt(e.t.Elem(), unsafe.Pointer(p)), true
++}
++
++// trackType reports whether values of type t are recorded: the types of
++// net and crypto/tls that have a Close method (listeners, connections,
++// net.Listener, net.Conn, net.PacketConn), *os.File, the pipe ends of io,
++// and the servers of net/http and httptest.
++func trackType(t types.Type) bool {
++	if p, ok := t.(*types.Pointer); ok {
++		t = p.Elem()
++	}
++	n, ok := t.(*types.Named)
++	if !ok || n.Obj().Pkg() == nil {
++		return false
++	}
++	switch path, name := n.Obj().Pkg().Path(), n.Obj().Name(); path {
++	case "net", "crypto/tls":
++		var recv types.Type = types.NewPointer(n) // an interface has no methods through a pointer
++		if types.IsInterface(n) {
++			recv = n
++		}
++		obj, _, _ := types.LookupFieldOrMethod(recv, true, n.Obj().Pkg(), "Close")
++		_, isFunc := obj.(*types.Func)
++		return isFunc
++	case "os":
++		return name == "File"
++	case "io":
++		return name == "PipeReader" || name == "PipeWriter"
++	case "net/http", "net/http/httptest":
++		return name == "Server"
++	}
++	return false
++}
++
++// trackSig reports whether a native call of sig has a recorded type among
++// its parameters (receiver included) or results.
++func trackSig(sig *types.Signature) bool {
++	if r := sig.Recv(); r != nil && trackType(r.Type()) {
++		return true
++	}
++	for _, tup := range []*types.Tuple{sig.Params(), sig.Results()} {
++		for i := 0; i < tup.Len(); i++ {
++			if trackType(tup.At(i).Type()) {
++				return true
++			}
++		}
++	}
++	return false
++}
++
++// callTracked is callRV for a call that hands out recorded values: the
++// servers among the arguments are recorded before the call (it may serve
++// until the program stops), the closers among the results after it.
++func (m *Machine) callTracked(fn reflect.Value, in []reflect.Value, variadic bool) []reflect.Value {
++	for _, v := range in {
++		if isServer(v) {
++			m.trackNative(v)
++		}
++	}
++	out := callRV(fn, in, variadic)
++	for _, v := range out {
++		m.trackNative(v)
++	}
++	return out
++}
++
++func isServer(v reflect.Value) bool {
++	if !v.IsValid() {
++		return false
++	}
++	t := v.Type()
++	return t == reflect.TypeFor[*http.Server]() || t == reflect.TypeFor[*httptest.Server]()
++}
++
++// trackNative records v when it can be closed (an interface holding a
++// native value records that value).
++func (m *Machine) trackNative(v reflect.Value) {
++	if !m.restricted || !v.IsValid() {
++		return
++	}
++	if v.Kind() == reflect.Interface {
++		v = v.Elem()
++	}
++	if !v.IsValid() || !v.CanInterface() || (v.Kind() == reflect.Pointer && v.IsNil()) {
++		return
++	}
++	if _, ok := closerOf(v); !ok {
++		return
++	}
++	var e tracked
++	key := uintptr(0)
++	if v.Kind() == reflect.Pointer {
++		key = v.Pointer()
++		e = tracked{t: v.Type(), weak: weak.Make((*byte)(v.UnsafePointer()))}
++	} else {
++		e = tracked{strong: v}
++	}
++	n := &m.nets
++	n.mu.Lock()
++	if n.closed {
++		n.mu.Unlock()
++		closeValue(v)
++		return
++	}
++	if n.open == nil {
++		n.open = map[uintptr]tracked{}
++	}
++	if key == 0 {
++		key = uintptr(len(n.open)) | 1<<63 // not a pointer: its own entry
++	}
++	n.open[key] = e
++	n.added++
++	if n.added%1024 == 0 { // forget the values the program dropped
++		for k, e := range n.open {
++			if _, ok := e.value(); !ok {
++				delete(n.open, k)
++			}
++		}
++	}
++	n.mu.Unlock()
++}
++
++// closerOf returns how to close v: an httptest.Server closes its listener
++// and connections (its Close waits for the handlers, which may never end).
++func closerOf(v reflect.Value) (func(), bool) {
++	switch x := v.Interface().(type) {
++	case *httptest.Server:
++		return func() {
++			if x.Listener != nil {
++				x.Listener.Close()
++			}
++			x.CloseClientConnections()
++		}, true
++	case io.Closer:
++		return func() { x.Close() }, true
++	}
++	return nil, false
++}
++
++func closeValue(v reflect.Value) {
++	if c, ok := closerOf(v); ok {
++		c()
++	}
++}
++
++// closeNet closes the recorded values, and the ones recorded later.
++func (m *Machine) closeNet() {
++	n := &m.nets
++	n.mu.Lock()
++	open := n.open
++	n.open, n.closed = nil, true
++	n.mu.Unlock()
++	for _, e := range open {
++		if v, ok := e.value(); ok {
++			closeValue(v)
++		}
++	}
++}
+diff --git a/vm/plugin.go b/vm/plugin.go
+index 3e9b540..a800fe5 100644
+--- a/vm/plugin.go
++++ b/vm/plugin.go
+@@ -488,6 +488,12 @@ type Options struct {
+ 	// (os.NewFile(1, ""), which wrote to the host fd 1 past these writers,
+ 	// panics in a restricted plugin: newfile.go.)
+ 	Stdout, Stderr io.Writer
++	// Stdin, when not nil, is the plugin's os.Stdin and what fmt.Scan reads
++	// (patched in for the iPad app: a pipe the host writes to).
++	Stdin *os.File
++	// Args, when not nil, is the plugin's os.Args (flag.Parse parses
++	// Args[1:]) instead of a copy of the host's (patched in for the iPad app).
++	Args []string
+ 	// Sandbox, when set, gives the plugin the environment it lists and
+ 	// makes some os and net functions refuse the paths and hosts it does not
+ 	// grant. It is a best effort against accidents, not a security boundary:
+@@ -720,6 +726,10 @@ func (opts Options) newMachine(prog *ssa.Program, interp map[*types.Package]bool
+ 		m.realStd = opts.realStd()
+ 	}
+ 	// After realStd: the default logger comes from the table of the machine.
++	if opts.Args != nil {
++		m.args = append([]string(nil), opts.Args...)
++	}
++	m.stdinFile = opts.Stdin
+ 	m.SetStdio(opts.Stdout, opts.Stderr)
+ 	m.setupExec()
+ 	m.guardHostFiles()
+diff --git a/vm/stdio.go b/vm/stdio.go
+index 54bab87..a08d919 100644
+--- a/vm/stdio.go
++++ b/vm/stdio.go
+@@ -84,7 +84,11 @@ func (m *Machine) SetStdio(stdout, stderr io.Writer) {
+ 	m.hookOverrides["fmt.Print"] = fprintHook(out, "fmt.Fprint")
+ 	m.hookOverrides["fmt.Printf"] = fprintHook(out, "fmt.Fprintf")
+ 	m.hookOverrides["fmt.Println"] = fprintHook(out, "fmt.Fprintln")
+-	m.addVar("os.Stdin", nil, &os.Stdin)
++	if m.stdinFile != nil {
++		m.addVar("os.Stdin", m.stdinFile, &os.Stdin)
++	} else {
++		m.addVar("os.Stdin", nil, &os.Stdin)
++	}
+ 	m.addVar("os.Stdout", stdout, &os.Stdout)
+ 	m.addVar("os.Stderr", stderr, &os.Stderr)
+ 	m.scanStdin()
+@@ -138,9 +142,12 @@ func (m *Machine) addVar(key string, w io.Writer, host **os.File) {
+ 			}
+ 			return reflect.ValueOf(&f) // the address of the variable, as nativeVars
+ 		}
+-		if m.restricted {
++		if m.restricted && w == nil {
+ 			// Its own duplicate of the host file: Close, Fd and
+ 			// SyscallConn act on the duplicate (hostfd.go).
++			// (Patched for the iPad app: a file the host gives, such as a
++			// pipe of its own, is used as is, so the host sees its reads
++			// and the end of its writes.)
+ 			f = ownStdFile(f, key != "os.Stdin")
+ 		}
+ 		return reflect.ValueOf(&f)

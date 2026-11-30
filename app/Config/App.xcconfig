@@ -1,0 +1,16 @@
+// App identity and signing. The UI reads the display name from the bundle.
+APP_DISPLAY_NAME = Aegypius
+APP_PRODUCT_NAME = Aegypius
+
+// Registered with the App Store; it cannot change once the app is there.
+// The iCloud container is iCloud.<bundle ID>: the NSUbiquitousContainers
+// key in project.yml has to match.
+PRODUCT_BUNDLE_IDENTIFIER = jp.vulture.aegypius
+
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1
+
+// The 10-character team ID of the Apple Developer Program membership
+// (developer.apple.com › Account › Membership). Needed for iCloud and the
+// App Store; a free personal team can only run the app without iCloud.
+DEVELOPMENT_TEAM = BM6CVHACP9

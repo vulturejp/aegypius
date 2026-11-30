@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A93B8"/><stop offset="1" stop-color="#0C3247"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F3C9B0"/><stop offset="1" stop-color="#D99C80"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <!-- neck + head -->
+  <path d="M380 860 C380 700 330 560 345 440 C360 300 470 215 590 230 C670 240 720 285 740 330 L660 400 C620 450 590 560 600 860 Z" fill="url(#skin)"/>
+  <!-- beak -->
+  <path d="M650 290 C750 270 850 310 885 400 C905 455 890 515 845 545 C855 490 835 455 795 448 L660 448 Z" fill="#26323A"/>
+  <!-- nostril -->
+  <ellipse cx="720" cy="350" rx="18" ry="9" fill="#0E1A20"/>
+  <!-- eye -->
+  <circle cx="575" cy="330" r="30" fill="#0C1F2B"/>
+  <circle cx="586" cy="320" r="9" fill="#ffffff"/>
+  <!-- ruff -->
+  <path d="M150 1024 L150 860 Q170 740 290 720 Q320 660 390 670 Q430 620 490 655 Q550 620 600 665 Q670 650 700 710 Q840 730 874 860 L874 1024 Z" fill="#F6F1E7"/>
+</svg>

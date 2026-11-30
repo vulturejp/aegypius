@@ -1,0 +1,763 @@
+// Package testing is the app's stand-in for the standard testing package,
+// interpreted with the tests (the native package cannot be driven from an
+// interpreted program). It runs Test and Benchmark functions as go test
+// -v does and prints its report.
+package testing
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"reflect"
+	"regexp"
+	"runtime"
+	"strings"
+	"sync"
+	"time"
+)
+
+// InternalTest, InternalBenchmark and InternalFuzzTarget list the functions
+// of the package (written by the app's generated main).
+type InternalTest struct {
+	Name string
+	F    func(*T)
+}
+
+type InternalBenchmark struct {
+	Name string
+	F    func(*B)
+}
+
+type InternalFuzzTarget struct {
+	Name string
+	Fn   func(*F)
+}
+
+// TB is the interface common to T, B and F.
+type TB interface {
+	Cleanup(func())
+	Error(args ...any)
+	Errorf(format string, args ...any)
+	Fail()
+	FailNow()
+	Failed() bool
+	Fatal(args ...any)
+	Fatalf(format string, args ...any)
+	Helper()
+	Log(args ...any)
+	Logf(format string, args ...any)
+	Name() string
+	Setenv(key, value string)
+	Chdir(dir string)
+	Skip(args ...any)
+	SkipNow()
+	Skipf(format string, args ...any)
+	Skipped() bool
+	TempDir() string
+	Context() context.Context
+}
+
+var (
+	chatty    = true
+	short     bool
+	runRE     *regexp.Regexp
+	skipRE    *regexp.Regexp
+	benchRE   *regexp.Regexp
+	benchTime = time.Second
+	outMu     sync.Mutex
+)
+
+// Short reports whether -short (-test.short) was given.
+func Short() bool { return short }
+
+// Verbose reports whether -v is on (always: the app shows every test).
+func Verbose() bool { return chatty }
+
+// Testing reports whether the program is a test.
+func Testing() bool { return true }
+
+// CoverMode is "" (no coverage).
+func CoverMode() string { return "" }
+
+func printf(format string, args ...any) {
+	outMu.Lock()
+	fmt.Fprintf(os.Stdout, format, args...)
+	outMu.Unlock()
+}
+
+type common struct {
+	mu       sync.Mutex
+	name     string
+	depth    int
+	parent   *common
+	failed   bool
+	skipped  bool
+	finished bool
+	helpers  map[string]bool
+	cleanups []func()
+	report   []string // result lines of subtests, printed after the own one
+	start    time.Time
+	ctx      context.Context
+	cancel   context.CancelFunc
+	tempDir  string
+	tempN    int
+}
+
+func (c *common) init(name string, depth int, parent *common) {
+	c.name, c.depth, c.parent = name, depth, parent
+	c.helpers = map[string]bool{}
+	c.start = time.Now()
+	c.ctx, c.cancel = context.WithCancel(context.Background())
+}
+
+func (c *common) Name() string { return c.name }
+
+func (c *common) Fail() {
+	if c.parent != nil {
+		c.parent.Fail()
+	}
+	c.mu.Lock()
+	c.failed = true
+	c.mu.Unlock()
+}
+
+func (c *common) Failed() bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.failed
+}
+
+func (c *common) FailNow() {
+	c.Fail()
+	c.mu.Lock()
+	c.finished = true
+	c.mu.Unlock()
+	runtime.Goexit()
+}
+
+func (c *common) Skipped() bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.skipped
+}
+
+func (c *common) SkipNow() {
+	c.mu.Lock()
+	c.skipped, c.finished = true, true
+	c.mu.Unlock()
+	runtime.Goexit()
+}
+
+func (c *common) Log(args ...any)                 { c.log(fmt.Sprintln(args...)) }
+func (c *common) Logf(format string, args ...any) { c.log(fmt.Sprintf(format, args...)) }
+func (c *common) Error(args ...any)               { c.log(fmt.Sprintln(args...)); c.Fail() }
+func (c *common) Errorf(format string, args ...any) {
+	c.log(fmt.Sprintf(format, args...))
+	c.Fail()
+}
+func (c *common) Fatal(args ...any)                 { c.log(fmt.Sprintln(args...)); c.FailNow() }
+func (c *common) Fatalf(format string, args ...any) { c.log(fmt.Sprintf(format, args...)); c.FailNow() }
+func (c *common) Skip(args ...any)                  { c.log(fmt.Sprintln(args...)); c.SkipNow() }
+func (c *common) Skipf(format string, args ...any)  { c.log(fmt.Sprintf(format, args...)); c.SkipNow() }
+
+// Helper marks the calling function as a helper: its lines are not the
+// ones a message names.
+func (c *common) Helper() {
+	pc, _, _, ok := runtime.Caller(1)
+	if !ok {
+		return
+	}
+	if f := runtime.FuncForPC(pc); f != nil {
+		c.mu.Lock()
+		c.helpers[f.Name()] = true
+		c.mu.Unlock()
+	}
+}
+
+func (c *common) isHelper(fn string) bool {
+	for p := c; p != nil; p = p.parent {
+		p.mu.Lock()
+		h := p.helpers[fn]
+		p.mu.Unlock()
+		if h {
+			return true
+		}
+	}
+	return false
+}
+
+// shimPkg is the import path of this package, for the frames to skip.
+var shimPkg = func() string {
+	pc, _, _, _ := runtime.Caller(0)
+	name := runtime.FuncForPC(pc).Name()
+	if i := strings.LastIndex(name, "/"); i >= 0 {
+		if j := strings.Index(name[i:], "."); j >= 0 {
+			return name[:i+j]
+		}
+	}
+	return "testing"
+}()
+
+// caller returns "file.go:line" of the test code that logs.
+func (c *common) caller() string {
+	for skip := 2; skip < 50; skip++ {
+		pc, file, line, ok := runtime.Caller(skip)
+		if !ok {
+			break
+		}
+		fn := ""
+		if f := runtime.FuncForPC(pc); f != nil {
+			fn = f.Name()
+		}
+		if strings.HasPrefix(fn, shimPkg+".") || c.isHelper(fn) {
+			continue
+		}
+		base := file
+		if i := strings.LastIndexAny(base, "/\\"); i >= 0 {
+			base = base[i+1:]
+		}
+		base = strings.Replace(base, ".aeg.go", ".go", 1)
+		return fmt.Sprintf("%s:%d", base, line)
+	}
+	return "???:1"
+}
+
+func (c *common) log(s string) {
+	s = strings.TrimSuffix(s, "\n")
+	indent := strings.Repeat("    ", c.depth+1)
+	s = strings.ReplaceAll(s, "\n", "\n"+indent+"    ")
+	printf("%s%s: %s\n", indent, c.caller(), s)
+}
+
+func (c *common) Cleanup(f func()) {
+	c.mu.Lock()
+	c.cleanups = append(c.cleanups, f)
+	c.mu.Unlock()
+}
+
+func (c *common) runCleanups() {
+	for {
+		c.mu.Lock()
+		n := len(c.cleanups)
+		if n == 0 {
+			c.mu.Unlock()
+			break
+		}
+		f := c.cleanups[n-1]
+		c.cleanups = c.cleanups[:n-1]
+		c.mu.Unlock()
+		f()
+	}
+	c.cancel()
+}
+
+func (c *common) TempDir() string {
+	c.mu.Lock()
+	if c.tempDir == "" {
+		dir, err := os.MkdirTemp("", "test")
+		if err != nil {
+			c.mu.Unlock()
+			c.Fatalf("TempDir: %v", err)
+		}
+		c.tempDir = dir
+		c.cleanups = append(c.cleanups, func() { os.RemoveAll(dir) })
+	}
+	c.tempN++
+	dir := fmt.Sprintf("%s/%03d", c.tempDir, c.tempN)
+	c.mu.Unlock()
+	if err := os.Mkdir(dir, 0o777); err != nil {
+		c.Fatalf("TempDir: %v", err)
+	}
+	return dir
+}
+
+func (c *common) Setenv(key, value string) {
+	prev, had := os.LookupEnv(key)
+	if err := os.Setenv(key, value); err != nil {
+		c.Fatalf("Setenv: %v", err)
+	}
+	c.Cleanup(func() {
+		if had {
+			os.Setenv(key, prev)
+		} else {
+			os.Unsetenv(key)
+		}
+	})
+}
+
+// Chdir is not available: programs in the app may not change the working
+// directory.
+func (c *common) Chdir(dir string) {
+	c.Fatalf("t.Chdir is not supported in this app")
+}
+
+func (c *common) Context() context.Context { return c.ctx }
+
+// T is the state of a test.
+type T struct {
+	common
+	panicWhere string
+}
+
+// panicSite returns file:line of the innermost frame of the test code
+// below the deferred function that recovered a panic.
+func panicSite() string {
+	for skip := 2; skip < 60; skip++ {
+		pc, file, line, ok := runtime.Caller(skip)
+		if !ok {
+			break
+		}
+		fn := ""
+		if f := runtime.FuncForPC(pc); f != nil {
+			fn = f.Name()
+		}
+		if strings.HasPrefix(fn, shimPkg+".") || strings.HasPrefix(fn, "runtime.") || !strings.HasSuffix(file, ".go") {
+			continue
+		}
+		base := file
+		if i := strings.LastIndexAny(base, "/\\"); i >= 0 {
+			base = base[i+1:]
+		}
+		return fmt.Sprintf("%s:%d", strings.Replace(base, ".aeg.go", ".go", 1), line)
+	}
+	return ""
+}
+
+// Parallel does nothing: the app runs the tests one after the other.
+func (t *T) Parallel() {}
+
+// Deadline reports no deadline.
+func (t *T) Deadline() (time.Time, bool) { return time.Time{}, false }
+
+// Run runs f as a subtest of t named name and reports whether it passed.
+func (t *T) Run(name string, f func(t *T)) bool {
+	sub := &T{}
+	full := t.name + "/" + rewrite(name)
+	sub.init(full, t.depth+1, &t.common)
+	if !matches(full) {
+		return true
+	}
+	ok := sub.run(f)
+	if fatal != nil {
+		runtime.Goexit() // a panic in the subtest ends its parents too
+	}
+	return ok
+}
+
+// fatal is the panic of a test: as in go test, it ends the run.
+var fatal *testPanic
+
+type testPanic struct {
+	value any
+	where string // file:line of the panic in the test code
+}
+
+func rewrite(name string) string {
+	return strings.Map(func(r rune) rune {
+		if r == ' ' {
+			return '_'
+		}
+		return r
+	}, name)
+}
+
+func matches(name string) bool {
+	if runRE != nil {
+		// As go test: each element of the pattern matches a level of the name.
+		parts := strings.Split(name, "/")
+		pat := strings.Split(runRE.String(), "/")
+		for i := 0; i < len(parts) && i < len(pat); i++ {
+			re, err := regexp.Compile(pat[i])
+			if err != nil || !re.MatchString(parts[i]) {
+				return false
+			}
+		}
+	}
+	if skipRE != nil && skipRE.MatchString(name) {
+		return false
+	}
+	return true
+}
+
+// run runs f on its own goroutine (FailNow and SkipNow end it), prints the
+// result line and reports whether the test passed.
+func (t *T) run(f func(*T)) bool {
+	indent := strings.Repeat("    ", t.depth)
+	printf("=== RUN   %s\n", t.name)
+	done := make(chan any, 1)
+	go func() {
+		var r any
+		panicked := true
+		defer func() {
+			if panicked {
+				r = recover()
+				if r == nil {
+					r = goexitMarker{}
+				} else {
+					t.panicWhere = panicSite()
+				}
+			}
+			t.runCleanups()
+			done <- r
+		}()
+		f(t)
+		panicked = false
+	}()
+	r := <-done
+	if _, ok := r.(goexitMarker); ok {
+		r = nil
+	}
+	d := time.Since(t.start)
+	status := "PASS"
+	switch {
+	case r != nil:
+		t.Fail()
+		status = "FAIL"
+	case t.Failed():
+		status = "FAIL"
+	case t.Skipped():
+		status = "SKIP"
+	}
+	line := fmt.Sprintf("%s--- %s: %s (%.2fs)\n", indent, status, t.name, d.Seconds())
+	if t.parent != nil {
+		t.parent.mu.Lock()
+		t.parent.report = append(t.parent.report, line)
+		t.parent.report = append(t.parent.report, t.report...)
+		t.parent.mu.Unlock()
+	} else {
+		printf("%s", line)
+		for _, l := range t.report {
+			printf("%s", l)
+		}
+	}
+	if r != nil && fatal == nil {
+		fatal = &testPanic{value: r, where: t.panicWhere}
+	}
+	if fatal != nil && t.parent == nil {
+		printf("panic: %v [recovered]\n", fatal.value)
+		if fatal.where != "" {
+			printf("    %s\n", fatal.where)
+		}
+	}
+	return !t.Failed()
+}
+
+type goexitMarker struct{}
+
+// M is the argument of TestMain.
+type M struct {
+	pkg        string
+	tests      []InternalTest
+	benchmarks []InternalBenchmark
+	fuzz       []InternalFuzzTarget
+	ran        bool
+	code       int
+}
+
+// Run runs the tests (and benchmarks with -bench) and returns the exit code.
+func (m *M) Run() int {
+	m.ran = true
+	start := time.Now()
+	failed := false
+	ran := 0
+	for _, it := range m.tests {
+		if !matches(it.Name) {
+			continue
+		}
+		ran++
+		t := &T{}
+		t.init(it.Name, 0, nil)
+		if !t.run(it.F) {
+			failed = true
+		}
+		if fatal != nil {
+			break
+		}
+	}
+	for _, ft := range m.fuzz {
+		if fatal != nil {
+			break
+		}
+		if !matches(ft.Name) {
+			continue
+		}
+		ran++
+		if !runFuzzSeeds(ft) {
+			failed = true
+		}
+	}
+	if ran == 0 && benchRE == nil {
+		printf("testing: warning: no tests to run\n")
+	}
+	if !failed && benchRE != nil {
+		failed = !runBenchmarks(m.benchmarks)
+	}
+	d := time.Since(start)
+	if fatal != nil {
+		printf("FAIL\t%s\t%.3fs\n", m.pkg, d.Seconds())
+		m.code = 2
+	} else if failed {
+		printf("FAIL\nFAIL\t%s\t%.3fs\n", m.pkg, d.Seconds())
+		m.code = 1
+	} else {
+		printf("PASS\nok  \t%s\t%.3fs\n", m.pkg, d.Seconds())
+		m.code = 0
+	}
+	return m.code
+}
+
+// Main runs the package's tests; called by the generated main function.
+func Main(pkg string, tests []InternalTest, benchmarks []InternalBenchmark, fuzz []InternalFuzzTarget, testMain func(*M)) {
+	parseFlags()
+	m := &M{pkg: pkg, tests: tests, benchmarks: benchmarks, fuzz: fuzz}
+	if testMain != nil {
+		testMain(m)
+		if !m.ran {
+			fmt.Fprintln(os.Stderr, "testing: TestMain did not call m.Run")
+		}
+	} else {
+		m.Run()
+	}
+	os.Exit(m.code)
+}
+
+func parseFlags() {
+	args := os.Args[1:]
+	value := func(i *int, a, name string) (string, bool) {
+		for _, n := range []string{"-" + name, "--" + name, "-test." + name, "--test." + name} {
+			if a == n && *i+1 < len(args) {
+				*i++
+				return args[*i], true
+			}
+			if strings.HasPrefix(a, n+"=") {
+				return a[len(n)+1:], true
+			}
+		}
+		return "", false
+	}
+	for i := 0; i < len(args); i++ {
+		a := args[i]
+		if v, ok := value(&i, a, "run"); ok {
+			runRE = mustCompile("-run", v)
+		} else if v, ok := value(&i, a, "skip"); ok {
+			skipRE = mustCompile("-skip", v)
+		} else if v, ok := value(&i, a, "bench"); ok {
+			benchRE = mustCompile("-bench", v)
+		} else if v, ok := value(&i, a, "benchtime"); ok {
+			if d, err := time.ParseDuration(v); err == nil {
+				benchTime = d
+			}
+		} else if a == "-short" || a == "-test.short" {
+			short = true
+		} else if a == "-v" || a == "-test.v" || strings.HasPrefix(a, "-test.v=") {
+			chatty = true
+		}
+	}
+}
+
+func mustCompile(flag, s string) *regexp.Regexp {
+	if s == "" {
+		return nil
+	}
+	re, err := regexp.Compile(s)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "testing: invalid regexp for %s: %v\n", flag, err)
+		os.Exit(1)
+	}
+	return re
+}
+
+// B is the state of a benchmark.
+type B struct {
+	common
+	N        int
+	timerOn  bool
+	elapsed  time.Duration
+	started  time.Time
+	bytes    int64
+	loopN    int
+	extra    map[string]float64
+}
+
+func (b *B) StartTimer() {
+	if !b.timerOn {
+		b.started = time.Now()
+		b.timerOn = true
+	}
+}
+
+func (b *B) StopTimer() {
+	if b.timerOn {
+		b.elapsed += time.Since(b.started)
+		b.timerOn = false
+	}
+}
+
+func (b *B) ResetTimer() {
+	if b.timerOn {
+		b.started = time.Now()
+	}
+	b.elapsed = 0
+}
+
+func (b *B) ReportAllocs()                      {}
+func (b *B) SetBytes(n int64)                   { b.bytes = n }
+func (b *B) SetParallelism(p int)               {}
+func (b *B) Elapsed() time.Duration             { return b.elapsed }
+func (b *B) ReportMetric(n float64, unit string) {
+	if b.extra == nil {
+		b.extra = map[string]float64{}
+	}
+	b.extra[unit] = n
+}
+
+// Loop reports whether the benchmark should run another iteration
+// (for b.Loop() { ... }).
+func (b *B) Loop() bool {
+	if b.loopN == 0 {
+		b.ResetTimer()
+		b.StartTimer()
+	}
+	if b.loopN < b.N {
+		b.loopN++
+		return true
+	}
+	b.StopTimer()
+	return false
+}
+
+// Run runs a sub-benchmark.
+func (b *B) Run(name string, f func(b *B)) bool {
+	return runBenchmark(b.name+"/"+rewrite(name), f, b.depth+1)
+}
+
+func (b *B) runN(n int, f func(*B)) bool {
+	b.N, b.loopN, b.elapsed, b.timerOn = n, 0, 0, false
+	done := make(chan bool, 1)
+	go func() {
+		ok := false
+		defer func() {
+			b.StopTimer()
+			b.runCleanups()
+			done <- ok
+		}()
+		b.StartTimer()
+		f(b)
+		ok = true
+	}()
+	<-done
+	return !b.Failed()
+}
+
+func runBenchmark(name string, f func(*B), depth int) bool {
+	if !benchMatches(name) {
+		return true
+	}
+	n := 1
+	var b *B
+	for {
+		b = &B{}
+		b.init(name, depth, nil)
+		if !b.runN(n, f) {
+			printf("--- FAIL: %s\n", name)
+			return false
+		}
+		if b.Skipped() {
+			printf("--- SKIP: %s\n", name)
+			return true
+		}
+		if b.elapsed >= benchTime || n >= 1e9 {
+			break
+		}
+		next := n * 100
+		if b.elapsed > 0 {
+			next = int(float64(n) * 1.2 * float64(benchTime) / float64(b.elapsed))
+		}
+		if next > n*100 {
+			next = n * 100
+		}
+		if next <= n {
+			next = n + 1
+		}
+		n = next
+	}
+	ns := float64(b.elapsed.Nanoseconds()) / float64(b.N)
+	line := fmt.Sprintf("%-30s %10d %14.1f ns/op", name, b.N, ns)
+	if b.bytes > 0 && b.elapsed > 0 {
+		line += fmt.Sprintf(" %10.2f MB/s", float64(b.bytes)*float64(b.N)/1e6/b.elapsed.Seconds())
+	}
+	for unit, v := range b.extra {
+		line += fmt.Sprintf(" %10.4g %s", v, unit)
+	}
+	printf("%s\n", line)
+	return true
+}
+
+func benchMatches(name string) bool {
+	if benchRE == nil {
+		return false
+	}
+	parts := strings.Split(name, "/")
+	pat := strings.Split(benchRE.String(), "/")
+	for i := 0; i < len(parts) && i < len(pat); i++ {
+		re, err := regexp.Compile(pat[i])
+		if err != nil || !re.MatchString(parts[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+func runBenchmarks(bs []InternalBenchmark) bool {
+	ok := true
+	for _, ib := range bs {
+		if !runBenchmark(ib.Name, ib.F, 0) {
+			ok = false
+		}
+	}
+	return ok
+}
+
+// F is the state of a fuzz test. The app runs only its seed corpus (the
+// values given to Add), as go test does without -fuzz.
+type F struct {
+	common
+	seeds [][]any
+	fn    func(*T, []any)
+	set   func(any)
+}
+
+// Add adds a seed input.
+func (f *F) Add(args ...any) { f.seeds = append(f.seeds, args) }
+
+// Fuzz runs ff with each seed. ff is func(*testing.T, args...).
+func (f *F) Fuzz(ff any) {
+	f.set(ff)
+}
+
+func runFuzzSeeds(ft InternalFuzzTarget) bool {
+	f := &F{}
+	f.init(ft.Name, 0, nil)
+	var target any
+	f.set = func(ff any) { target = ff }
+	t := &T{}
+	t.init(ft.Name, 0, nil)
+	return t.run(func(t *T) {
+		ft.Fn(f)
+		if target == nil {
+			return
+		}
+		for i, seed := range f.seeds {
+			args := seed
+			t.Run(fmt.Sprintf("seed#%d", i), func(t *T) { callFuzz(t, target, args) })
+		}
+	})
+}
+
+func callFuzz(t *T, target any, args []any) {
+	in := []reflect.Value{reflect.ValueOf(t)}
+	for _, a := range args {
+		in = append(in, reflect.ValueOf(a))
+	}
+	reflect.ValueOf(target).Call(in)
+}

@@ -1,0 +1,38 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "${applicationName} でプログラムを実行" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Run a program in ${applicationName}"
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "${applicationName} でプログラムを実行",
+              "${applicationName} で ${program} を実行"
+            ]
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "${applicationName}에서 프로그램 실행"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "用${applicationName}运行程序"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
