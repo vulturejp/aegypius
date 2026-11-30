@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/icon/AppIcon.svg" alt="Aegypius" width="128"></p>
+<p align="center"><img src="docs/icon/AppIcon-rounded.svg" alt="Aegypius" width="128"></p>
 
 <h1 align="center">Aegypius</h1>
 
