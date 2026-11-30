@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://apps.apple.com/jp/app/aegypius/id6840519674"><img src="docs/badges/ja.svg" alt="App Store でダウンロード" height="40"></a>
   <br>
-  [English](README.md) · <a href="https://vulture.jp/aegypius/">Webサイト</a>
+  <a href="README.md">English</a> · <a href="https://vulture.jp/aegypius/">Webサイト</a>
 </p>
 
 iPad で使う Go のエディタです。プログラムは、パッチを当てた

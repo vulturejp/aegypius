@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://apps.apple.com/jp/app/aegypius/id6840519674?l=en-US"><img src="docs/badges/en.svg" alt="Download on the App Store" height="40"></a>
   <br>
-  [日本語](README.ja.md) · <a href="https://vulture.jp/en/aegypius/">Website</a>
+  <a href="README.ja.md">日本語</a> · <a href="https://vulture.jp/en/aegypius/">Website</a>
 </p>
 
 A Go editor for iPad. Programs run locally, interpreted by a patched
