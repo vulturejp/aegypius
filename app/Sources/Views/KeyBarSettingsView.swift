@@ -2,7 +2,6 @@ import SwiftUI
 
 /// Chooses and orders the keys of the bar above the keyboard.
 struct KeyBarSettingsView: View {
-    @Environment(\.dismiss) private var dismiss
     @AppStorage(AppSettings.keyBarKeysKey) private var stored = ""
     @AppStorage(AppSettings.hideKeyBarKey) private var hideKeyBar = false
 
@@ -13,7 +12,7 @@ struct KeyBarSettingsView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        Group {
             List {
                 Section {
                     preview
@@ -59,12 +58,9 @@ struct KeyBarSettingsView: View {
             .navigationTitle("キーボードの上のキー")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
+                ToolbarItem(placement: .primaryAction) {
                     Button("デフォルトに戻す") { withAnimation { stored = "" } }
                         .disabled(stored.isEmpty)
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("完了") { dismiss() }
                 }
             }
         }

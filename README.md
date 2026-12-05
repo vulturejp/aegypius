@@ -8,7 +8,7 @@
   <a href="README.ja.md">日本語</a> · <a href="https://vulture.jp/en/aegypius/">Website</a>
 </p>
 
-A Go editor for iPad. Programs run locally, interpreted by a patched
+A Go editor for iPhone and iPad. Programs run locally, interpreted by a patched
 [yaegi v2](https://github.com/traefik/yaegi).
 
 Runs most of the standard library, net/http included (client and server),
@@ -18,7 +18,7 @@ proxy.golang.org when you ask, checked against sum.golang.org and kept in the
 project's vendor directory. cgo, unsafe, syscall and os/exec are not
 available.
 
-iPadOS 26 or later.
+iOS / iPadOS 26 or later.
 
 ## Building
 

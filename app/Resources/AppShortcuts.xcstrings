@@ -1,22 +1,12 @@
 {
-  "sourceLanguage" : "ja",
+  "sourceLanguage" : "en",
   "strings" : {
     "${applicationName} でプログラムを実行" : {
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Run a program in ${applicationName}"
-          }
-        },
-        "ja" : {
-          "stringSet" : {
-            "state" : "new",
-            "values" : [
-              "${applicationName} でプログラムを実行",
-              "${applicationName} で ${program} を実行"
-            ]
           }
         },
         "ko" : {

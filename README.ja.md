@@ -8,12 +8,12 @@
   <a href="README.md">English</a> · <a href="https://vulture.jp/aegypius/">Webサイト</a>
 </p>
 
-iPad で使う Go のエディタです。プログラムは、パッチを当てた
+iPhone と iPad で使う Go のエディタです。プログラムは、パッチを当てた
 [yaegi v2](https://github.com/traefik/yaegi) のインタプリタでローカルに実行します。
 
 標準ライブラリの大部分（net/http のクライアントとサーバーを含む）、標準入力、flag、go.mod のある複数ファイルのプロジェクト、`go test`、gofmt、入力中の補完と型エラーの表示に対応しています。外部モジュールは、ダウンロードを指示したときに proxy.golang.org から取得し、sum.golang.org で検証してプロジェクトの vendor に置きます。cgo、unsafe、syscall、os/exec は使えません。
 
-iPadOS 26 以降。
+iOS / iPadOS 26 以降。
 
 ## ビルド
 

@@ -11,6 +11,9 @@ packages:
   TreeSitterLanguages:
     url: https://github.com/simonbs/TreeSitterLanguages
     exactVersion: 0.1.9
+  # Git (libgit2; run scripts/build-libgit2.sh first).
+  GitKit:
+    path: Packages/GitKit
 targets:
   App:
     type: application
@@ -47,6 +50,10 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         LSApplicationCategoryType: public.app-category.developer-tools
         NSLocalNetworkUsageDescription: "Go のプログラムが同じネットワーク上の機器と通信するために使います。"
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
         UISupportedInterfaceOrientations~ipad:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationPortraitUpsideDown
@@ -64,7 +71,9 @@ targets:
     settings:
       base:
         PRODUCT_NAME: $(APP_PRODUCT_NAME)
-        TARGETED_DEVICE_FAMILY: "2"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+        SUPPORTS_MACCATALYST: NO
         SWIFT_VERSION: "5.0"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
@@ -81,3 +90,4 @@ targets:
         product: TreeSitterGoQueries
       - framework: ../build/Playground.xcframework
         embed: false
+      - package: GitKit

@@ -133,8 +133,8 @@ struct ModulesView: View {
             .navigationTitle(modules.project.map { String(localized: "パッケージ（\($0.lastPathComponent)）") } ?? String(localized: "パッケージ"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("完了") { dismiss() }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close) { dismiss() }
                 }
             }
             .confirmationDialog("このパッケージを削除しますか？",

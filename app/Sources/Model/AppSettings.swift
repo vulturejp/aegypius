@@ -16,4 +16,12 @@ enum AppSettings {
 
     /// Steps of the text size control (like Safari's page zoom).
     static let fontScales: [Double] = [0.5, 0.75, 0.85, 1, 1.15, 1.25, 1.5, 1.75, 2, 2.5, 3]
+
+    /// The next text size up (+1) or down (-1) from `scale`.
+    static func fontScale(_ scale: Double, step direction: Int) -> Double {
+        let steps = fontScales
+        let i = steps.firstIndex { $0 >= scale - 0.001 } ?? steps.count - 1
+        let current = abs(steps[min(i, steps.count - 1)] - scale) < 0.001 ? i : (direction > 0 ? i - 1 : i)
+        return steps[max(0, min(steps.count - 1, current + direction))]
+    }
 }

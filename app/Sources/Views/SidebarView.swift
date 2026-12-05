@@ -2,9 +2,11 @@ import SwiftUI
 
 struct SidebarView: View {
     @ObservedObject var workspace: Workspace
+    @ObservedObject var sourceControl: SourceControl
     @State private var prompt: Prompt?
     @State private var promptText = ""
     @State private var deleting: FileNode?
+    @State private var showClone = false
     /// Expanded folders, kept across launches.
     @AppStorage("expandedFolders") private var expandedStore = ""
 
@@ -50,6 +52,8 @@ struct SidebarView: View {
         list
             .listStyle(.sidebar)
             .navigationTitle("")
+            // No empty large-title area above the list (iPhone).
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .refreshable { workspace.refresh() }
             .onChange(of: workspace.selection) { _, url in expandParents(of: url) }
@@ -62,6 +66,15 @@ struct SidebarView: View {
             } message: { p in
                 Text(p.message)
             }
+            .sheet(isPresented: $showClone) {
+                CloneRepositoryView(workspace: workspace, sourceControl: sourceControl)
+            }
+            #if DEBUG
+            .onAppear {
+                // UI-test hook: `-clone <url>` opens the clone sheet.
+                if ProcessInfo.processInfo.arguments.contains("-clone") { showClone = true }
+            }
+            #endif
             .confirmationDialog(deleteTitle, isPresented: deleteShown, titleVisibility: .visible) {
                 Button("削除", role: .destructive) {
                     if let node = deleting { workspace.delete(node.url) }
@@ -122,6 +135,9 @@ struct SidebarView: View {
                     }
                 }
             }
+        }
+        Section {
+            Button("リポジトリを複製…", systemImage: "square.and.arrow.down.on.square") { showClone = true }
         }
     }
 
@@ -189,6 +205,12 @@ struct SidebarView: View {
 
     @ViewBuilder
     private func folderMenu(_ node: FileNode) -> some View {
+        if node.isProject {
+            Button("ソース管理…", systemImage: "arrow.triangle.branch") {
+                sourceControl.presentedProject = node.url
+            }
+            Divider()
+        }
         Button("新規ファイル…", systemImage: "doc.badge.plus") { ask(.newFile(node.url), "") }
         Button("新規フォルダ（パッケージ）…", systemImage: "folder.badge.plus") { ask(.newFolder(node.url), "") }
         Divider()
@@ -198,7 +220,19 @@ struct SidebarView: View {
 
     private func label(_ node: FileNode) -> some View {
         Label {
-            Text(node.name).lineLimit(1)
+            HStack(spacing: 6) {
+                Text(node.name).lineLimit(1)
+                Spacer(minLength: 0)
+                if node.isProject, let branch = sourceControl.states[node.url]?.branch {
+                    // The project is under source control: its branch.
+                    Text(branch)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                } else if !node.isDirectory, let change = sourceControl.change(of: node.url) {
+                    ChangeBadge(kind: change.kind)
+                }
+            }
         } icon: {
             Image(systemName: icon(node))
         }

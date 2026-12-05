@@ -1,55 +1,253 @@
 {
-  "sourceLanguage" : "ja",
+  "sourceLanguage" : "en",
   "strings" : {
     "" : {
       "shouldTranslate" : false
     },
-    "${code} を実行" : {
+    "（ブランチなし）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Run ${code}"
+            "value" : "(No Branch)"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "${code} 실행"
+            "value" : "(브랜치 없음)"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "运行 ${code}"
+            "value" : "（无分支）"
           }
         }
       }
     },
-    "${program} を実行" : {
+    "「%@」プロジェクトとして複製します。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Run ${program}"
+            "value" : "Clones as the “%@” project."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "${program} 실행"
+            "value" : "“%@” 프로젝트로 복제합니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "运行 ${program}"
+            "value" : "将克隆为“%@”项目。"
+          }
+        }
+      }
+    },
+    "「Generate token」で作成して、上に貼り付けます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap Generate token and paste the token above."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generate token으로 만들어 위에 붙여 넣습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点按 Generate token 创建，并粘贴到上方。"
+          }
+        }
+      }
+    },
+    "「Permissions」の「Add permissions」で「Contents」を追加し、「Access」を「Read and write」にします。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under Permissions, use Add permissions to add Contents, and set its Access to Read and write."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permissions의 Add permissions에서 Contents를 추가하고 Access를 Read and write로 설정합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Permissions 中通过 Add permissions 添加 Contents，并将 Access 设为 Read and write。"
+          }
+        }
+      }
+    },
+    "「Public repositories」を選ぶと読み取り専用になり、「Read and write」は選べません（プッシュできません）。作成済みのトークンは、GitHub で「Edit」から同じように変更できます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public repositories is read-only: Read and write can’t be chosen and you can’t push. An existing token can be changed the same way with Edit on GitHub."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public repositories는 읽기 전용이라 Read and write를 선택할 수 없습니다(푸시 불가). 이미 만든 토큰은 GitHub에서 Edit로 같은 방법으로 변경할 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择 Public repositories 时为只读，无法选择 Read and write（无法推送）。已创建的令牌可以在 GitHub 上通过 Edit 以同样方式更改。"
+          }
+        }
+      }
+    },
+    "「Repository access」で「Only select repositories」を選び、プッシュするリポジトリを選びます（「All repositories」でも可）。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under Repository access, choose Only select repositories and pick the repositories to push to (All repositories also works)."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repository access에서 Only select repositories를 선택하고 푸시할 저장소를 고릅니다(All repositories도 가능)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Repository access 中选择 Only select repositories，并选择要推送的仓库（也可以选 All repositories）。"
+          }
+        }
+      }
+    },
+    "「制限なし」で実行したプログラムは、終了するか停止ボタンを押すまで動作し続けます。ロック（sync.Mutex、WaitGroup など）で待機中に停止したプログラムは、使用中のメモリやポートが解放されず、アプリの再起動が必要になる場合があります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A program run with “No Limit” keeps running until it ends or you tap Stop. If a program is stopped while it waits on a lock (sync.Mutex, WaitGroup and so on), the memory and ports it uses are not freed, and you may need to restart the app."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“제한 없음”으로 실행한 프로그램은 종료되거나 정지 버튼을 누를 때까지 계속 동작합니다. 잠금(sync.Mutex, WaitGroup 등)을 기다리는 중에 정지한 프로그램은 사용 중인 메모리나 포트가 해제되지 않아 앱을 다시 시작해야 할 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以“无限制”运行的程序会一直运行，直到结束或轻点“停止”。在等待锁（sync.Mutex、WaitGroup 等）时被停止的程序，其占用的内存和端口不会释放，可能需要重新启动 App。"
           }
         }
       }
     },
     "%@" : {
       "shouldTranslate" : false
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ › %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ › %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ › %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ › %2$@"
+          }
+        }
+      }
+    },
+    "%@ › %@ › %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ › %2$@ › %3$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ › %2$@ › %3$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ › %2$@ › %3$@"
+          }
+        }
+      }
+    },
+    "%@ から名前を変更" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renamed from %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에서 이름 변경됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 %@ 重命名"
+          }
+        }
+      }
     },
     "%@ が見つかりません" : {
       "localizations" : {
@@ -97,6 +295,101 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "轻点 %1$@ 运行代码。运行中轻点 %2$@ 可停止。"
+          }
+        }
+      }
+    },
+    "%@ の認証情報を削除" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Credentials for %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 인증 정보 삭제"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除 %@ 的凭据"
+          }
+        }
+      }
+    },
+    "%@ は最後のコミットの内容に戻ります。この操作は取り消せません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ will go back to its last committed version. This can’t be undone."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 파일이 마지막 커밋 상태로 돌아갑니다. 이 작업은 되돌릴 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 将恢复为上次提交的内容。此操作无法撤销。"
+          }
+        }
+      }
+    },
+    "%@ は削除されます。この操作は取り消せません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ will be deleted. This can’t be undone."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 파일이 삭제됩니다. 이 작업은 되돌릴 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 将被删除。此操作无法撤销。"
+          }
+        }
+      }
+    },
+    "%@（中のファイルもすべて削除されます）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (all files inside will also be deleted)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（中のファイルもすべて削除されます）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (안의 파일도 모두 삭제됩니다)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（其中的所有文件也将被删除）"
           }
         }
       }
@@ -157,6 +450,28 @@
         }
       }
     },
+    "%@に移動" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@(으)로 이동"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移到%@"
+          }
+        }
+      }
+    },
     "%@秒" : {
       "localizations" : {
         "en" : {
@@ -185,30 +500,46 @@
         }
       }
     },
-    "%@（中のファイルもすべて削除されます）" : {
+    "%lld / %lld 件のファイル" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (all files inside will also be deleted)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@（中のファイルもすべて削除されます）"
+            "value" : "%1$lld of %2$lld Files"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ (안의 파일도 모두 삭제됩니다)"
+            "value" : "%2$lld개 중 %1$lld개 파일"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@（其中的所有文件也将被删除）"
+            "value" : "%1$lld / %2$lld 个文件"
+          }
+        }
+      }
+    },
+    "%lld 項目中 %lld 項目" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld of %1$lld Items"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld개 중 %2$lld개 항목"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %2$lld 项，共 %1$lld 项"
           }
         }
       }
@@ -259,6 +590,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 秒"
+          }
+        }
+      }
+    },
+    "${code} を実行" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run ${code}"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${code} 실행"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行 ${code}"
+          }
+        }
+      }
+    },
+    "${program} を実行" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run ${program}"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${program} 실행"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行 ${program}"
           }
         }
       }
@@ -353,27 +728,168 @@
     "EOF" : {
       "shouldTranslate" : false
     },
-    "Go のコードを実行" : {
+    "Fine-grained トークン" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Run Go Code"
+            "value" : "Fine-Grained Token"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Go 코드 실행"
+            "value" : "Fine-grained 토큰"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "运行 Go 代码"
+            "value" : "Fine-grained 令牌"
           }
         }
       }
+    },
+    "Fine-grained トークンを作成" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a Fine-Grained Token"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fine-grained 토큰 만들기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建 Fine-grained 令牌"
+          }
+        }
+      }
+    },
+    "Git の操作中です" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git is working"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git 작업 중입니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git 正在运行"
+          }
+        }
+      }
+    },
+    "GitHub アカウントを使う" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use GitHub Account"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub 계정 사용"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 GitHub 账户"
+          }
+        }
+      }
+    },
+    "GitHub のトークンを削除しますか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the GitHub token?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub 토큰을 삭제하겠습니까?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要删除 GitHub 令牌吗？"
+          }
+        }
+      }
+    },
+    "GitHub のユーザー ID と、GitHub が用意する非公開のメールアドレスで記録します。GitHub はこのアドレスでコミットをアカウントに結び付けます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorded with your GitHub user ID and the private email address GitHub provides. GitHub links your commits to your account by this address."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub 사용자 ID와 GitHub가 제공하는 비공개 이메일 주소로 기록합니다. GitHub는 이 주소로 커밋을 계정에 연결합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用你的 GitHub 用户 ID 和 GitHub 提供的私密电子邮件地址记录。GitHub 通过此地址将提交关联到你的账户。"
+          }
+        }
+      }
+    },
+    "github.com/google/uuid は外部パッケージです。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "github.com/google/uuid is an external package."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "github.com/google/uuid は外部パッケージです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "github.com/google/uuid는 외부 패키지입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "github.com/google/uuid 是外部包。"
+          }
+        }
+      }
+    },
+    "github.com/google/uuid@v1.6.0" : {
+      "shouldTranslate" : false
     },
     "Go のコード（package main）を実行し、出力を返します。ビルドエラーやパニックのときは、エラーで停止します。" : {
       "localizations" : {
@@ -393,6 +909,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "运行 Go 代码（package main）并返回输出。出现构建错误或 panic 时会以错误停止。"
+          }
+        }
+      }
+    },
+    "Go のコードを実行" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run Go Code"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go 코드 실행"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行 Go 代码"
           }
         }
       }
@@ -441,90 +979,6 @@
         }
       }
     },
-    "HTTP サーバーを動かすと、コンソールに「localhost:ポート」が表示されます。タップすると、アプリ内のブラウザで開きます（Safari に切り替えるとこのアプリが一時停止し、サーバーが応答しなくなります）。サーバーの接続待ちの時間は、時間制限に含みません。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When a program runs an HTTP server, “localhost:port” appears in the console. Tap it to open the page in the in-app browser (switching to Safari pauses this app, and the server stops responding). Time the server spends waiting for connections does not count toward the time limit."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HTTP 서버를 실행하면 콘솔에 “localhost:포트”가 표시됩니다. 탭하면 앱 내 브라우저에서 열립니다(Safari로 전환하면 이 앱이 일시 정지되어 서버가 응답하지 않습니다). 서버가 연결을 기다리는 시간은 시간 제한에 포함되지 않습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "运行 HTTP 服务器时，控制台中会显示“localhost:端口”。轻点即可在 App 内浏览器中打开（切换到 Safari 浏览器会使本 App 暂停，服务器将无法响应）。服务器等待连接的时间不计入时间限制。"
-          }
-        }
-      }
-    },
-    "Hello, World" : {
-      "shouldTranslate" : false
-    },
-    "MIT License" : {
-      "shouldTranslate" : false
-    },
-    "OK" : {
-      "shouldTranslate" : false
-    },
-    "Test 関数（func TestXxx(t *testing.T)）があるファイルやパッケージでは、%@ でテストを実行します（go test -v と同じ表示）。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In a file or package with Test functions (func TestXxx(t *testing.T)), %@ runs the tests (output as with go test -v)."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Test 함수(func TestXxx(t *testing.T))가 있는 파일이나 패키지에서는 %@(으)로 테스트를 실행합니다(go test -v와 같은 출력)."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在含有 Test 函数（func TestXxx(t *testing.T)）的文件或包中，用 %@ 运行测试（输出与 go test -v 相同）。"
-          }
-        }
-      }
-    },
-    "github.com/google/uuid は外部パッケージです。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "github.com/google/uuid is an external package."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "github.com/google/uuid は外部パッケージです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "github.com/google/uuid는 외부 패키지입니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "github.com/google/uuid 是外部包。"
-          }
-        }
-      }
-    },
-    "github.com/google/uuid@v1.6.0" : {
-      "shouldTranslate" : false
-    },
     "go.mod と main.go を含むフォルダを作ります。名前はモジュール名にもなります。" : {
       "localizations" : {
         "en" : {
@@ -549,6 +1003,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "创建包含 go.mod 和 main.go 的文件夹。名称也将用作模块名。"
+          }
+        }
+      }
+    },
+    "GPL v2（リンク例外付き）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPL v2 with linking exception"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPL v2 (링크 예외 포함)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPL v2（含链接例外）"
+          }
+        }
+      }
+    },
+    "Hello, World" : {
+      "shouldTranslate" : false
+    },
+    "HTTP サーバーを動かすと、コンソールに「localhost:ポート」が表示されます。タップすると、アプリ内のブラウザで開きます（Safari に切り替えるとこのアプリが一時停止し、サーバーが応答しなくなります）。サーバーの接続待ちの時間は、時間制限に含みません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When a program runs an HTTP server, “localhost:port” appears in the console. Tap it to open the page in the in-app browser (switching to Safari pauses this app, and the server stops responding). Time the server spends waiting for connections does not count toward the time limit."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTTP 서버를 실행하면 콘솔에 “localhost:포트”가 표시됩니다. 탭하면 앱 내 브라우저에서 열립니다(Safari로 전환하면 이 앱이 일시 정지되어 서버가 응답하지 않습니다). 서버가 연결을 기다리는 시간은 시간 제한에 포함되지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行 HTTP 服务器时，控制台中会显示“localhost:端口”。轻点即可在 App 内浏览器中打开（切换到 Safari 浏览器会使本 App 暂停，服务器将无法响应）。服务器等待连接的时间不计入时间限制。"
+          }
+        }
+      }
+    },
+    "HTTPS の URL を入力します。最上位に go.mod があるリポジトリ（Go のプロジェクト）を複製できます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter an HTTPS URL. You can clone repositories with a go.mod at the top (Go projects)."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTTPS URL을 입력합니다. 최상위에 go.mod가 있는 저장소(Go 프로젝트)를 복제할 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入 HTTPS URL。可以克隆顶层有 go.mod 的仓库（Go 项目）。"
+          }
+        }
+      }
+    },
+    "iCloud Drive からダウンロード中" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading from iCloud Drive"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Drive에서 다운로드 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在从 iCloud 云盘下载"
+          }
+        }
+      }
+    },
+    "iCloud Drive からファイルをダウンロードできませんでした。ネットワークを確認して、もう一度試してください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files couldn’t be downloaded from iCloud Drive. Check the network and try again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Drive에서 파일을 다운로드할 수 없습니다. 네트워크를 확인하고 다시 시도하십시오."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法从 iCloud 云盘下载文件。请检查网络后重试。"
+          }
+        }
+      }
+    },
+    "iCloud Drive から移動中" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moving from iCloud Drive"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Drive에서 이동 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在从 iCloud 云盘移出"
+          }
+        }
+      }
+    },
+    "iCloud Drive と同期済み" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synced with iCloud Drive"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Drive와 동기화됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已与 iCloud 云盘同步"
+          }
+        }
+      }
+    },
+    "iCloud Drive にアップロード中" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uploading to iCloud Drive"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Drive에 업로드 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在上传到 iCloud 云盘"
           }
         }
       }
@@ -597,24 +1230,46 @@
         }
       }
     },
-    "iCloud Drive のファイルとプロジェクトを「このiPad内 › %@」に移動します。ほかのデバイスからは参照できなくなります。" : {
+    "iCloud Drive に移動中" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moves the files and projects in iCloud Drive to “On My iPad › %@”. Your other devices will no longer see them."
+            "value" : "Moving to iCloud Drive"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iCloud Drive의 파일과 프로젝트를 “나의 iPad › %@”(으)로 이동합니다. 다른 기기에서는 더 이상 볼 수 없습니다."
+            "value" : "iCloud Drive로 이동 중"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将 iCloud 云盘中的文件和项目移到“我的 iPad › %@”。其他设备将无法再访问它们。"
+            "value" : "正在移到 iCloud 云盘"
+          }
+        }
+      }
+    },
+    "iCloud Drive のファイルとプロジェクトを「%@ › %@」に移動します。ほかのデバイスからは参照できなくなります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files and projects in iCloud Drive will be moved to “%1$@ › %2$@”. Your other devices can no longer see them."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud Drive의 파일과 프로젝트를 “%1$@ › %2$@”(으)로 옮깁니다. 다른 기기에서는 볼 수 없게 됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud 云盘中的文件和项目将移到“%1$@ › %2$@”。其他设备将无法再看到它们。"
           }
         }
       }
@@ -640,6 +1295,12 @@
           }
         }
       }
+    },
+    "MIT License" : {
+      "shouldTranslate" : false
+    },
+    "OK" : {
+      "shouldTranslate" : false
     },
     "os.Args や flag パッケージで受け取れます。スペースで区切り、\"…\" や '…' でまとめられます。" : {
       "localizations" : {
@@ -725,6 +1386,94 @@
         }
       }
     },
+    "repo の権限が選ばれた状態で開きます。そのまま作成して、上に貼り付けます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens with the repo scope selected. Create it as is and paste it above."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "repo 권한이 선택된 상태로 열립니다. 그대로 만들어 위에 붙여 넣습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开时已选中 repo 权限。直接创建并粘贴到上方。"
+          }
+        }
+      }
+    },
+    "Test 関数（func TestXxx(t *testing.T)）があるファイルやパッケージでは、%@ でテストを実行します（go test -v と同じ表示）。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In a file or package with Test functions (func TestXxx(t *testing.T)), %@ runs the tests (output as with go test -v)."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test 함수(func TestXxx(t *testing.T))가 있는 파일이나 패키지에서는 %@(으)로 테스트를 실행합니다(go test -v와 같은 출력)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在含有 Test 函数（func TestXxx(t *testing.T)）的文件或包中，用 %@ 运行测试（输出与 go test -v 相同）。"
+          }
+        }
+      }
+    },
+    "URL" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL"
+          }
+        }
+      }
+    },
+    "v1.9.7 を変更せずに使用しています。同梱の zlib・PCRE・llhttp などのライセンスも含みます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "v1.9.7, used without changes. Includes the licenses of its bundled zlib, PCRE, llhttp and others."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "v1.9.7을 수정 없이 사용합니다. 함께 포함된 zlib, PCRE, llhttp 등의 라이선스도 포함합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未经修改使用 v1.9.7。包含其附带的 zlib、PCRE、llhttp 等的许可证。"
+          }
+        }
+      }
+    },
     "v2.0.1 を iOS 用に変更しています（標準入力・引数・main の実行など）。" : {
       "localizations" : {
         "en" : {
@@ -753,348 +1502,92 @@
         }
       }
     },
-    "「制限なし」で実行したプログラムは、終了するか停止ボタンを押すまで動作し続けます。ロック（sync.Mutex、WaitGroup など）で待機中に停止したプログラムは、使用中のメモリやポートが解放されず、アプリの再起動が必要になる場合があります。" : {
+    "アカウント" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A program run with “No Limit” keeps running until it ends or you tap Stop. If a program is stopped while it waits on a lock (sync.Mutex, WaitGroup and so on), the memory and ports it uses are not freed, and you may need to restart the app."
+            "value" : "Accounts"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“제한 없음”으로 실행한 프로그램은 종료되거나 정지 버튼을 누를 때까지 계속 동작합니다. 잠금(sync.Mutex, WaitGroup 등)을 기다리는 중에 정지한 프로그램은 사용 중인 메모리나 포트가 해제되지 않아 앱을 다시 시작해야 할 수 있습니다."
+            "value" : "계정"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "以“无限制”运行的程序会一直运行，直到结束或轻点“停止”。在等待锁（sync.Mutex、WaitGroup 等）时被停止的程序，其占用的内存和端口不会释放，可能需要重新启动 App。"
+            "value" : "账户"
           }
         }
       }
     },
-    "かつ" : {
+    "アカウント…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "And"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "かつ"
+            "value" : "Accounts…"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "그리고"
+            "value" : "계정…"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "逻辑与"
+            "value" : "账户…"
           }
         }
       }
     },
-    "この iPad に移動" : {
+    "アクセストークン" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Move to This iPad"
+            "value" : "Access Token"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 iPad로 이동"
+            "value" : "액세스 토큰"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "移到此 iPad"
+            "value" : "访问令牌"
           }
         }
       }
     },
-    "このiPad内 › %@" : {
+    "アクセストークンを追加…" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On My iPad › %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このiPad内 › %@"
+            "value" : "Add Access Token…"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "나의 iPad › %@"
+            "value" : "액세스 토큰 추가…"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我的 iPad › %@"
-          }
-        }
-      }
-    },
-    "このiPad内 › %@ › %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On My iPad › %1$@ › %2$@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このiPad内 › %@ › %@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "나의 iPad › %1$@ › %2$@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "我的 iPad › %1$@ › %2$@"
-          }
-        }
-      }
-    },
-    "このアプリについて" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "About This App"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このアプリについて"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 앱에 관하여"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "关于本 App"
-          }
-        }
-      }
-    },
-    "このパッケージを削除しますか？" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete this package?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このパッケージを削除しますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 패키지를 삭제하겠습니까?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要删除此包吗？"
-          }
-        }
-      }
-    },
-    "このファイルを削除しますか？" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete this file?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このファイルを削除しますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 파일을 삭제하겠습니까?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要删除此文件吗？"
-          }
-        }
-      }
-    },
-    "このフォルダを削除しますか？" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete this folder?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このフォルダを削除しますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 폴더를 삭제하겠습니까?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要删除此文件夹吗？"
-          }
-        }
-      }
-    },
-    "すべてのファイルとプロジェクトを「iCloud Drive › %@」に移動し、同じ Apple アカウントのほかのデバイスと同期します。ダウンロードしたパッケージ（Modules）はこの iPad に保存されたままです。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moves all files and projects to “iCloud Drive › %@” and syncs them with your other devices signed in to the same Apple Account. Downloaded packages (Modules) stay on this iPad."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모든 파일과 프로젝트를 “iCloud Drive › %@”(으)로 이동하고 같은 Apple 계정의 다른 기기와 동기화합니다. 다운로드한 패키지(Modules)는 이 iPad에 그대로 저장됩니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "将所有文件和项目移到“iCloud 云盘 › %@”，并与使用同一 Apple 账户的其他设备同步。已下载的包（Modules）仍保存在此 iPad 上。"
-          }
-        }
-      }
-    },
-    "はじめに" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basics"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "はじめに"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "기본"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "基础"
-          }
-        }
-      }
-    },
-    "または" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Or"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "または"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "또는"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "逻辑或"
-          }
-        }
-      }
-    },
-    "やり直す" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Redo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "やり直す"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "실행 복귀"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "重做"
+            "value" : "添加访问令牌…"
           }
         }
       }
@@ -1261,6 +1754,28 @@
         }
       }
     },
+    "エディタ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editor"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "편집기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑器"
+          }
+        }
+      }
+    },
     "エラー" : {
       "localizations" : {
         "en" : {
@@ -1317,114 +1832,140 @@
         }
       }
     },
-    "キャレット" : {
+    "オフ" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Caret"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "キャレット"
+            "value" : "Off"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "캐럿"
+            "value" : "끔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "脱字符"
+            "value" : "关闭"
           }
         }
       }
     },
-    "キャンセル" : {
+    "オブジェクトを受信しています… %lld / %lld（%@）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cancel"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "キャンセル"
+            "value" : "Receiving objects… %1$lld of %2$lld (%3$@)"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "취소"
+            "value" : "객체 수신 중… %1$lld / %2$lld (%3$@)"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "取消"
+            "value" : "正在接收对象… %1$lld / %2$lld（%3$@）"
           }
         }
       }
     },
-    "キーを表示しません" : {
+    "オンにすると、ファイルとプロジェクトを「iCloud Drive › %@」に移動し、同じ Apple アカウントのほかのデバイスと同期します。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No keys"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "キーを表示しません"
+            "value" : "When on, files and projects are moved to “iCloud Drive › %@” and synced with your other devices on the same Apple Account."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "키를 표시하지 않음"
+            "value" : "켜면 파일과 프로젝트를 “iCloud Drive › %@”로 옮기고 같은 Apple 계정의 다른 기기와 동기화합니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不显示按键"
+            "value" : "打开后，文件和项目将移到“iCloud 云盘 › %@”，并与使用同一 Apple 账户的其他设备同步。"
           }
         }
       }
     },
-    "キーボードの上に表示するキーは、「キーボードの上のキー」で変更できます。" : {
+    "かつ" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can change the keys shown above the keyboard in Keys Above Keyboard."
+            "value" : "And"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "キーボードの上に表示するキーは、「キーボードの上のキー」で変更できます。"
+            "value" : "かつ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "키보드 위에 표시할 키는 '키보드 위의 키'에서 변경할 수 있습니다."
+            "value" : "그리고"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "可在“键盘上方的按键”中更改键盘上方显示的按键。"
+            "value" : "逻辑与"
+          }
+        }
+      }
+    },
+    "かんたんな方法" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Easiest Way"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "간단한 방법"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "简单方法"
+          }
+        }
+      }
+    },
+    "キーボードの上に表示するキーは、「設定」の「キーボードの上のキー」で変更できます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change the keys shown above the keyboard in Settings › Keys Above Keyboard."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "키보드 위에 표시할 키는 설정 › 키보드 위의 키에서 변경할 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可以在 设置 › 键盘上方的按键 中更改键盘上方显示的按键。"
           }
         }
       }
@@ -1458,6 +1999,7 @@
       }
     },
     "キーボードの上のキー…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1541,6 +2083,582 @@
         }
       }
     },
+    "キーを表示しません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No keys"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーを表示しません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "키를 표시하지 않음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不显示按键"
+          }
+        }
+      }
+    },
+    "キャレット" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caret"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャレット"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캐럿"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "脱字符"
+          }
+        }
+      }
+    },
+    "キャンセル" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
+        }
+      }
+    },
+    "コード" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "코드"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "代码"
+          }
+        }
+      }
+    },
+    "コードの import に書いたパッケージは、エディタに表示される「ダウンロード」ボタンからも取得できます。ダウンロードは proxy.golang.org から行い、sum.golang.org のチェックサムで検証します。実行時はダウンロード済みのソースを使います。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packages imported in your code can also be fetched with the Download button shown in the editor. Downloads come from proxy.golang.org and are verified with checksums from sum.golang.org. Programs run from the downloaded source."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コードの import に書いたパッケージは、エディタに表示される「ダウンロード」ボタンからも取得できます。ダウンロードは proxy.golang.org から行い、sum.golang.org のチェックサムで検証します。実行時はダウンロード済みのソースを使います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "코드의 import에 쓴 패키지는 편집기에 표시되는 '다운로드' 버튼으로도 받을 수 있습니다. proxy.golang.org에서 다운로드하고 sum.golang.org의 체크섬으로 검증합니다. 실행할 때는 다운로드한 소스를 사용합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "代码中 import 的包也可以通过编辑器中显示的“下载”按钮获取。下载来自 proxy.golang.org，并用 sum.golang.org 的校验和验证。运行时使用已下载的源代码。"
+          }
+        }
+      }
+    },
+    "このiPad" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This iPad"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 iPad"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 iPad"
+          }
+        }
+      }
+    },
+    "このiPad内" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On My iPad"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나의 iPad"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的 iPad"
+          }
+        }
+      }
+    },
+    "このiPhone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This iPhone"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 iPhone"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 iPhone"
+          }
+        }
+      }
+    },
+    "このiPhone内" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On My iPhone"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나의 iPhone"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的 iPhone"
+          }
+        }
+      }
+    },
+    "このMac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Mac"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Mac"
+          }
+        }
+      }
+    },
+    "このMac内" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On My Mac"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나의 Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的 Mac"
+          }
+        }
+      }
+    },
+    "このアプリについて" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About This App"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアプリについて"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 앱에 관하여"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关于本 App"
+          }
+        }
+      }
+    },
+    "このデバイスに保存" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save on This Device"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기에 저장"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存储在此设备上"
+          }
+        }
+      }
+    },
+    "このデバイスのキーチェーンから削除されます。プッシュとプルには、もう一度トークンの追加が必要です。GitHub 上のトークンは削除されません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s removed from this device’s keychain. You’ll need to add a token again to push and pull. The token on GitHub isn’t deleted."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기의 키체인에서 삭제됩니다. 푸시와 풀을 하려면 토큰을 다시 추가해야 합니다. GitHub의 토큰은 삭제되지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将从此设备的钥匙串中删除。推送和拉取需要重新添加令牌。GitHub 上的令牌不会被删除。"
+          }
+        }
+      }
+    },
+    "このパッケージを削除しますか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this package?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このパッケージを削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 패키지를 삭제하겠습니까?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要删除此包吗？"
+          }
+        }
+      }
+    },
+    "このファイルの差分は表示できません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Differences can’t be shown for this file."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 파일의 차이점은 표시할 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法显示此文件的差异。"
+          }
+        }
+      }
+    },
+    "このファイルを削除しますか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this file?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このファイルを削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 파일을 삭제하겠습니까?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要删除此文件吗？"
+          }
+        }
+      }
+    },
+    "このフォルダを削除しますか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this folder?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このフォルダを削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 폴더를 삭제하겠습니까?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要删除此文件夹吗？"
+          }
+        }
+      }
+    },
+    "このブランチはまだリモートにありません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This branch isn’t on the remote yet."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 브랜치는 아직 원격에 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此分支尚未推送到远程仓库。"
+          }
+        }
+      }
+    },
+    "このプロジェクトにはリポジトリがありません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This project has no repository"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 프로젝트에는 저장소가 없습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此项目没有仓库"
+          }
+        }
+      }
+    },
+    "このプロジェクトの変更を Git で記録します。記録はこのデバイスに保存され、iCloud Drive では同期されません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record the changes of this project with Git. The history is kept on this device and isn’t synced with iCloud Drive."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 프로젝트의 변경 사항을 Git으로 기록합니다. 기록은 이 기기에 저장되며 iCloud Drive와 동기화되지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 Git 记录此项目的更改。记录保存在此设备上，不会通过 iCloud 云盘同步。"
+          }
+        }
+      }
+    },
+    "このリポジトリには go.mod がありません。複製できるのは Go のプロジェクト（最上位に go.mod があるリポジトリ）だけです。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This repository has no go.mod. Only Go projects (repositories with a go.mod at the top) can be cloned."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 저장소에는 go.mod가 없습니다. Go 프로젝트(최상위에 go.mod가 있는 저장소)만 복제할 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此仓库没有 go.mod。只能克隆 Go 项目（顶层有 go.mod 的仓库）。"
+          }
+        }
+      }
+    },
+    "このリモートには認証が必要です。GitHub ではパスワードの代わりに個人用アクセストークンを使います。保存すると、キーチェーンに保存されて次回から自動で使われます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This remote needs authentication. GitHub uses a personal access token instead of a password. If you save it, it’s kept in the keychain and used automatically next time."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 원격에는 인증이 필요합니다. GitHub에서는 암호 대신 개인 액세스 토큰을 사용합니다. 저장하면 키체인에 저장되어 다음부터 자동으로 사용됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此远程仓库需要认证。GitHub 使用个人访问令牌代替密码。存储后将保存在钥匙串中，下次自动使用。"
+          }
+        }
+      }
+    },
+    "この操作は取り消せません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This can’t be undone."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 작업은 되돌릴 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此操作无法撤销。"
+          }
+        }
+      }
+    },
     "コピー" : {
       "localizations" : {
         "en" : {
@@ -1565,34 +2683,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拷贝"
-          }
-        }
-      }
-    },
-    "コマンドライン引数と時間制限は、%@「実行設定」で設定します。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Set command-line arguments and the time limit in %@ Run Settings."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "コマンドライン引数と時間制限は、%@「実行設定」で設定します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "명령줄 인수와 시간 제한은 %@ '실행 설정'에서 설정합니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "命令行参数和时间限制可在 %@“运行设置”中设置。"
           }
         }
       }
@@ -1653,6 +2743,255 @@
         }
       }
     },
+    "コマンドライン引数と時間制限は、%@「実行設定」で設定します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set command-line arguments and the time limit in %@ Run Settings."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コマンドライン引数と時間制限は、%@「実行設定」で設定します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명령줄 인수와 시간 제한은 %@ '실행 설정'에서 설정합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "命令行参数和时间限制可在 %@“运行设置”中设置。"
+          }
+        }
+      }
+    },
+    "コミット" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "커밋"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提交"
+          }
+        }
+      }
+    },
+    "コミットしています…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Committing…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "커밋 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在提交…"
+          }
+        }
+      }
+    },
+    "コミットに含めない" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not included in the commit"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "커밋에 포함하지 않음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不包含在提交中"
+          }
+        }
+      }
+    },
+    "コミットに含める" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Included in the commit"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "커밋에 포함"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包含在提交中"
+          }
+        }
+      }
+    },
+    "コミットに記録されます。リポジトリを公開すると、ほかの人にも表示されます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorded in your commits. If you publish the repository, others can see it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "커밋에 기록됩니다. 저장소를 공개하면 다른 사람에게도 표시됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将记录在提交中。公开仓库后，其他人也能看到。"
+          }
+        }
+      }
+    },
+    "コミットの作成者" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit Author"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "커밋 작성자"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提交作者"
+          }
+        }
+      }
+    },
+    "コミットの作成者として記録されます。あとから「設定」で変更できます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorded as the author of your commits. You can change it later in Settings."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "커밋 작성자로 기록됩니다. 나중에 설정에서 변경할 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将记录为提交的作者。之后可以在设置中更改。"
+          }
+        }
+      }
+    },
+    "コミットの作成者として記録されます。リポジトリを公開すると、ほかの人にも表示されます。" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorded as the author of your commits. If you publish the repository, others can see it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "커밋 작성자로 기록됩니다. 저장소를 공개하면 다른 사람에게도 표시됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将记录为提交的作者。公开仓库后，其他人也能看到。"
+          }
+        }
+      }
+    },
+    "コミットはありません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Commits"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "커밋 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有提交"
+          }
+        }
+      }
+    },
+    "コミットメッセージ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commit Message"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "커밋 메시지"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提交信息"
+          }
+        }
+      }
+    },
     "コメントにする / 戻す" : {
       "localizations" : {
         "en" : {
@@ -1671,6 +3010,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "切换注释"
+          }
+        }
+      }
+    },
+    "ゴルーチンとチャネル" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goroutines and Channels"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゴルーチンとチャネル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고루틴과 채널"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goroutine 与通道"
           }
         }
       }
@@ -1787,84 +3154,6 @@
         }
       }
     },
-    "コード" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Code"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "코드"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "代码"
-          }
-        }
-      }
-    },
-    "コードの import に書いたパッケージは、エディタに表示される「ダウンロード」ボタンからも取得できます。ダウンロードは proxy.golang.org から行い、sum.golang.org のチェックサムで検証します。実行時はダウンロード済みのソースを使います。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Packages imported in your code can also be fetched with the Download button shown in the editor. Downloads come from proxy.golang.org and are verified with checksums from sum.golang.org. Programs run from the downloaded source."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "コードの import に書いたパッケージは、エディタに表示される「ダウンロード」ボタンからも取得できます。ダウンロードは proxy.golang.org から行い、sum.golang.org のチェックサムで検証します。実行時はダウンロード済みのソースを使います。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "코드의 import에 쓴 패키지는 편집기에 표시되는 '다운로드' 버튼으로도 받을 수 있습니다. proxy.golang.org에서 다운로드하고 sum.golang.org의 체크섬으로 검증합니다. 실행할 때는 다운로드한 소스를 사용합니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "代码中 import 的包也可以通过编辑器中显示的“下载”按钮获取。下载来自 proxy.golang.org，并用 sum.golang.org 的校验和验证。运行时使用已下载的源代码。"
-          }
-        }
-      }
-    },
-    "ゴルーチンとチャネル" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Goroutines and Channels"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ゴルーチンとチャネル"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "고루틴과 채널"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Goroutine 与通道"
-          }
-        }
-      }
-    },
     "サイドバーの %@ で、ファイルまたはプロジェクトを作成します。プロジェクトは go.mod を含むフォルダで、複数のファイルやパッケージを扱えます。" : {
       "localizations" : {
         "en" : {
@@ -1971,58 +3260,201 @@
         }
       }
     },
-    "タップするとエラーの行へ移動します" : {
+    "すべてのファイルが iCloud Drive にあります" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap to go to the line with the error"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "タップするとエラーの行へ移動します"
+            "value" : "All files are in iCloud Drive"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "탭하면 오류가 있는 행으로 이동합니다"
+            "value" : "모든 파일이 iCloud Drive에 있습니다"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轻点以跳转到出错的行"
+            "value" : "所有文件都在 iCloud 云盘中"
           }
         }
       }
     },
-    "タブ" : {
+    "すべてのファイルとプロジェクトを「iCloud Drive › %@」に移動し、同じ Apple アカウントのほかのデバイスと同期します。ダウンロードしたパッケージ（Modules）は%@に保存されたままです。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tab"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "タブ"
+            "value" : "All files and projects will be moved to “iCloud Drive › %1$@” and synced with your other devices on the same Apple Account. Downloaded packages (Modules) stay on %2$@."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "탭"
+            "value" : "모든 파일과 프로젝트를 “iCloud Drive › %1$@”(으)로 옮기고 같은 Apple 계정의 다른 기기와 동기화합니다. 다운로드한 패키지(Modules)는 %2$@에 그대로 저장됩니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tab"
+            "value" : "所有文件和项目将移到“iCloud 云盘 › %1$@”，并与使用同一 Apple 账户的其他设备同步。下载的软件包（Modules）仍保存在%2$@上。"
+          }
+        }
+      }
+    },
+    "すべてのプロジェクトの github.com へのプッシュとプルに使われます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used for pushing to and pulling from github.com in every project."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 프로젝트에서 github.com으로 푸시하고 풀할 때 사용됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于所有项目向 github.com 推送和拉取。"
+          }
+        }
+      }
+    },
+    "すべて解除" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deselect All"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 선택 해제"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部取消选择"
+          }
+        }
+      }
+    },
+    "すべて選択" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select All"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 선택"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全选"
+          }
+        }
+      }
+    },
+    "ソース管理" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source Control"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소스 제어"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "源代码管理"
+          }
+        }
+      }
+    },
+    "ソース管理…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source Control…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소스 제어…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "源代码管理…"
+          }
+        }
+      }
+    },
+    "ソース管理を使っていません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Source Control"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소스 제어를 사용하지 않음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未使用源代码管理"
+          }
+        }
+      }
+    },
+    "その他" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 보기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多"
           }
         }
       }
@@ -2051,6 +3483,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "下载"
+          }
+        }
+      }
+    },
+    "ダウンロードが終わると Git の操作を始めます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git starts when the download finishes"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운로드가 끝나면 Git 작업을 시작합니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载完成后开始 Git 操作"
           }
         }
       }
@@ -2135,6 +3589,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有已下载的包"
+          }
+        }
+      }
+    },
+    "タップするとエラーの行へ移動します" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to go to the line with the error"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タップするとエラーの行へ移動します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭하면 오류가 있는 행으로 이동합니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点以跳转到出错的行"
+          }
+        }
+      }
+    },
+    "タブ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タブ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab"
           }
         }
       }
@@ -2311,6 +3821,34 @@
         }
       }
     },
+    "デフォルトに戻す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset to Default"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デフォルトに戻す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기본값으로 되돌리기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复默认"
+          }
+        }
+      }
+    },
     "テンプレート" : {
       "localizations" : {
         "en" : {
@@ -2339,30 +3877,46 @@
         }
       }
     },
-    "デフォルトに戻す" : {
+    "トークンはこのデバイスのキーチェーンに保存されます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reset to Default"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "デフォルトに戻す"
+            "value" : "The token is saved in this device’s keychain."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기본값으로 되돌리기"
+            "value" : "토큰은 이 기기의 키체인에 저장됩니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "恢复默认"
+            "value" : "令牌将存储在此设备的钥匙串中。"
+          }
+        }
+      }
+    },
+    "トークンを削除" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Token"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "토큰 삭제"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除令牌"
           }
         }
       }
@@ -2423,6 +3977,134 @@
         }
       }
     },
+    "バージョン %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョン %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "버전 %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本 %@"
+          }
+        }
+      }
+    },
+    "パーセント" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percent"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パーセント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "퍼센트"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "百分号"
+          }
+        }
+      }
+    },
+    "バイナリファイル" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binary File"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "바이너리 파일"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "二进制文件"
+          }
+        }
+      }
+    },
+    "はじめに" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basics"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "はじめに"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기본"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基础"
+          }
+        }
+      }
+    },
+    "パスワードまたはトークン" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password or Token"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "암호 또는 토큰"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码或令牌"
+          }
+        }
+      }
+    },
     "バッククォート" : {
       "localizations" : {
         "en" : {
@@ -2479,34 +4161,6 @@
         }
       }
     },
-    "バージョン %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Version %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "バージョン %@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "버전 %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "版本 %@"
-          }
-        }
-      }
-    },
     "パッケージ" : {
       "localizations" : {
         "en" : {
@@ -2535,30 +4189,24 @@
         }
       }
     },
-    "パッケージを追加" : {
+    "パッケージ…" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add Package"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "パッケージを追加"
+            "value" : "Packages…"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "패키지 추가"
+            "value" : "패키지…"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "添加包"
+            "value" : "软件包…"
           }
         }
       }
@@ -2591,6 +4239,34 @@
         }
       }
     },
+    "パッケージを追加" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Package"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パッケージを追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "패키지 추가"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加包"
+          }
+        }
+      }
+    },
     "パニック" : {
       "localizations" : {
         "en" : {
@@ -2615,34 +4291,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Panic"
-          }
-        }
-      }
-    },
-    "パーセント" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Percent"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "パーセント"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "퍼센트"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "百分号"
           }
         }
       }
@@ -2731,24 +4379,24 @@
         }
       }
     },
-    "ファイルは「ファイル」アプリの「このiPad内 › %@」に保存されます。%@ メニューの「iCloud Drive に保存」をオンにすると、「iCloud Drive › %@」に移動し、ほかのデバイスと同期します。" : {
+    "ファイルは「ファイル」アプリの「%@ › %@」に保存されます。「設定」の「iCloud Drive に保存」をオンにすると、「iCloud Drive › %@」に移動し、ほかのデバイスと同期します。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Files are saved in the Files app under “On My iPad › %1$@”. Turn on “Save to iCloud Drive” in the %2$@ menu to move them to “iCloud Drive › %3$@” and sync them with your other devices."
+            "value" : "Files are saved in “%1$@ › %2$@” in the Files app. Turn on Save to iCloud Drive in Settings to move them to “iCloud Drive › %3$@” and sync them with your other devices."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "파일은 파일 앱의 “나의 iPad › %1$@”에 저장됩니다. %2$@ 메뉴에서 “iCloud Drive에 저장”을 켜면 “iCloud Drive › %3$@”(으)로 이동하여 다른 기기와 동기화합니다."
+            "value" : "파일은 파일 앱의 “%1$@ › %2$@”에 저장됩니다. 설정에서 iCloud Drive에 저장을 켜면 “iCloud Drive › %3$@”(으)로 옮겨져 다른 기기와 동기화됩니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "文件存储在“文件” App 的“我的 iPad › %1$@”中。在 %2$@ 菜单中打开“存储到 iCloud 云盘”后，文件会移到“iCloud 云盘 › %3$@”，并与其他设备同步。"
+            "value" : "文件保存在“文件”App 的“%1$@ › %2$@”中。在设置中打开“存储到 iCloud 云盘”后，文件将移到“iCloud 云盘 › %3$@”，并与其他设备同步。"
           }
         }
       }
@@ -2775,29 +4423,52 @@
         }
       }
     },
-    "ファイルをこの iPad に戻しますか？" : {
+    "ファイルを%@に戻しますか？" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Move Files Back to This iPad?"
+            "value" : "Move the files back to %@?"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "파일을 이 iPad로 되돌리겠습니까?"
+            "value" : "파일을 %@(으)로 되돌리겠습니까?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "要将文件移回此 iPad 吗？"
+            "value" : "要将文件移回%@吗？"
+          }
+        }
+      }
+    },
+    "ファイルを展開しています… %lld / %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking out files… %1$lld of %2$lld"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일 체크아웃 중… %1$lld / %2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检出文件… %1$lld / %2$lld"
           }
         }
       }
     },
     "ファイルを移動しています…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2843,6 +4514,270 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "文件夹会成为项目中的一个包（import \"模块名/文件夹名\"）。"
+          }
+        }
+      }
+    },
+    "プッシュ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "푸시"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推送"
+          }
+        }
+      }
+    },
+    "プッシュ（%lld）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Push (%lld)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "푸시(%lld)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推送（%lld）"
+          }
+        }
+      }
+    },
+    "プッシュしていないコミットが %lld 件あります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld commits not pushed yet."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "푸시하지 않은 커밋이 %lld개 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有 %lld 个提交尚未推送。"
+          }
+        }
+      }
+    },
+    "プッシュしています…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pushing…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "푸시 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在推送…"
+          }
+        }
+      }
+    },
+    "プッシュしました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pushed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "푸시했습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已推送"
+          }
+        }
+      }
+    },
+    "プッシュやプルのときに保存した認証情報です。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credentials saved when pushing or pulling."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "푸시하거나 풀할 때 저장한 인증 정보입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推送或拉取时存储的凭据。"
+          }
+        }
+      }
+    },
+    "プッシュ先とプル元の HTTPS の URL です。GitHub では、先に空のリポジトリを作成しておきます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The HTTPS URL to push to and pull from. On GitHub, create an empty repository first."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "푸시하고 풀할 HTTPS URL입니다. GitHub에서는 먼저 빈 저장소를 만들어 둡니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于推送和拉取的 HTTPS URL。在 GitHub 上，请先创建一个空仓库。"
+          }
+        }
+      }
+    },
+    "プル" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pull"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "풀"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拉取"
+          }
+        }
+      }
+    },
+    "プルして、変更をまとめました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulled and merged the changes"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "풀하고 변경 사항을 병합했습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已拉取并合并更改"
+          }
+        }
+      }
+    },
+    "プルしていないコミットが %lld 件あります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld commits not pulled yet."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "풀하지 않은 커밋이 %lld개 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有 %lld 个提交尚未拉取。"
+          }
+        }
+      }
+    },
+    "プルしています…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulling…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "풀 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在拉取…"
+          }
+        }
+      }
+    },
+    "プルしました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulled"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "풀했습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已拉取"
           }
         }
       }
@@ -2975,6 +4910,150 @@
         }
       }
     },
+    "ほかの Git の操作が終わるまで待ってください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wait until the other Git operation finishes."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 Git 작업이 끝날 때까지 기다리십시오."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请等待其他 Git 操作完成。"
+          }
+        }
+      }
+    },
+    "ほかのサーバー" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other Servers"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 서버"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他服务器"
+          }
+        }
+      }
+    },
+    "または" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Or"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "または"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "또는"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "逻辑或"
+          }
+        }
+      }
+    },
+    "メールアドレス" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이메일"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电子邮件"
+          }
+        }
+      }
+    },
+    "やり直す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "やり直す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행 복귀"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重做"
+          }
+        }
+      }
+    },
+    "ユーザー名" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "User Name"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용자 이름"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用户名"
+          }
+        }
+      }
+    },
     "ライセンス" : {
       "localizations" : {
         "en" : {
@@ -2999,6 +5078,226 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "许可协议"
+          }
+        }
+      }
+    },
+    "リポジトリの URL" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repository URL"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장소 URL"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仓库 URL"
+          }
+        }
+      }
+    },
+    "リポジトリを作成" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create Repository"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장소 생성"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建仓库"
+          }
+        }
+      }
+    },
+    "リポジトリを作成しています…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creating Repository…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장소 생성 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在创建仓库…"
+          }
+        }
+      }
+    },
+    "リポジトリを複製" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clone Repository"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장소 복제"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "克隆仓库"
+          }
+        }
+      }
+    },
+    "リポジトリを複製…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clone Repository…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장소 복제…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "克隆仓库…"
+          }
+        }
+      }
+    },
+    "リモート" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remote"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원격"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "远程仓库"
+          }
+        }
+      }
+    },
+    "リモート…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remote…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원격…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "远程仓库…"
+          }
+        }
+      }
+    },
+    "リモートなし" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Remote"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원격 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无远程仓库"
+          }
+        }
+      }
+    },
+    "リモートを追加" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Remote"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원격 추가"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加远程仓库"
+          }
+        }
+      }
+    },
+    "リモートを追加…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Remote…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원격 추가…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加远程仓库…"
           }
         }
       }
@@ -3115,6 +5414,51 @@
         }
       }
     },
+    "作成者" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Author"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "작성자"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作者"
+          }
+        }
+      }
+    },
+    "作成者…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Author…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "작성자…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作者…"
+          }
+        }
+      }
+    },
     "作業ディレクトリ" : {
       "localizations" : {
         "en" : {
@@ -3199,6 +5543,29 @@
         }
       }
     },
+    "保存" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存储"
+          }
+        }
+      }
+    },
     "保存してあるプログラムかプロジェクトを実行し、出力を返します。ビルドエラーやパニックのときは、エラーで停止します。" : {
       "localizations" : {
         "en" : {
@@ -3217,6 +5584,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "运行已存储的程序或项目并返回输出。出现构建错误或 panic 时会以错误停止。"
+          }
+        }
+      }
+    },
+    "個人用アクセストークン" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personal Access Token"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개인 액세스 토큰"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "个人访问令牌"
           }
         }
       }
@@ -3551,6 +5940,94 @@
         }
       }
     },
+    "公開されているリポジトリでは不要です。GitHub ではパスワードの代わりに個人用アクセストークンを使います。入力した内容は保存されません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not needed for public repositories. GitHub uses a personal access token instead of a password. What you enter isn’t saved."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공개 저장소에서는 필요하지 않습니다. GitHub에서는 암호 대신 개인 액세스 토큰을 사용합니다. 입력한 내용은 저장되지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公开仓库无需填写。GitHub 使用个人访问令牌代替密码。输入的内容不会被保存。"
+          }
+        }
+      }
+    },
+    "最初のコミットをすると、ここに表示されます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your commits appear here."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "커밋하면 여기에 표시됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提交后会显示在这里。"
+          }
+        }
+      }
+    },
+    "最後のコミットから変更されたファイルはありません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No files have changed since the last commit."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막 커밋 이후 변경된 파일이 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自上次提交以来没有文件更改。"
+          }
+        }
+      }
+    },
+    "最新の状態です" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to date"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최신 상태입니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已是最新"
+          }
+        }
+      }
+    },
     "出力が多すぎます" : {
       "localizations" : {
         "en" : {
@@ -3687,6 +6164,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "删除"
+          }
+        }
+      }
+    },
+    "削除: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removed: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제됨: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已删除：%@"
+          }
+        }
+      }
+    },
+    "削除されたファイル" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted file"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제된 파일"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已删除的文件"
           }
         }
       }
@@ -3887,6 +6408,28 @@
         }
       }
     },
+    "名前が変更されたファイル" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renamed file"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름이 변경된 파일"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已重命名的文件"
+          }
+        }
+      }
+    },
     "名前を変更" : {
       "localizations" : {
         "en" : {
@@ -3943,6 +6486,160 @@
         }
       }
     },
+    "変更" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "변경 사항"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改"
+          }
+        }
+      }
+    },
+    "変更されたファイル" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modified file"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수정된 파일"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已修改的文件"
+          }
+        }
+      }
+    },
+    "変更はありません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Changes"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "변경 사항 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有更改"
+          }
+        }
+      }
+    },
+    "変更を取り消しています…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discarding Changes…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "변경 사항 폐기 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在放弃更改…"
+          }
+        }
+      }
+    },
+    "変更を取り消しますか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard Changes?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "변경 사항을 폐기하겠습니까?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要放弃更改吗？"
+          }
+        }
+      }
+    },
+    "変更を取り消す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard Changes"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "변경 사항 폐기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放弃更改"
+          }
+        }
+      }
+    },
+    "変更を取り消す…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard Changes…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "변경 사항 폐기…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放弃更改…"
+          }
+        }
+      }
+    },
     "外部キーボード" : {
       "localizations" : {
         "en" : {
@@ -3967,6 +6664,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "外接键盘"
+          }
+        }
+      }
+    },
+    "外部パッケージ（UUID）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "External Package (UUID)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外部パッケージ（UUID）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "외부 패키지(UUID)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外部包（UUID）"
           }
         }
       }
@@ -4023,34 +6748,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "要获取外部包，请先写好 import，再轻点“下载”。已下载的包可通过 %@ 管理。"
-          }
-        }
-      }
-    },
-    "外部パッケージ（UUID）" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "External Package (UUID)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "外部パッケージ（UUID）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "외부 패키지(UUID)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "外部包（UUID）"
           }
         }
       }
@@ -4251,6 +6948,28 @@
         }
       }
     },
+    "実行設定…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run Settings…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행 설정…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行设置…"
+          }
+        }
+      }
+    },
     "宣言して代入" : {
       "localizations" : {
         "en" : {
@@ -4307,6 +7026,94 @@
         }
       }
     },
+    "履歴" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "历史记录"
+          }
+        }
+      }
+    },
+    "差分はありません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Differences"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차이점 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有差异"
+          }
+        }
+      }
+    },
+    "差分を処理しています… %lld / %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resolving deltas… %1$lld of %2$lld"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "델타 처리 중… %1$lld / %2$lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在处理差异… %1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "差分を表示できません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t Show Differences"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차이점을 표시할 수 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法显示差异"
+          }
+        }
+      }
+    },
     "引数" : {
       "localizations" : {
         "en" : {
@@ -4325,6 +7132,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "参数"
+          }
+        }
+      }
+    },
+    "従来のトークン（repo）を作成" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a Classic Token (repo)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "클래식 토큰(repo) 만들기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建经典令牌（repo）"
           }
         }
       }
@@ -4357,6 +7186,28 @@
         }
       }
     },
+    "接続しています…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecting…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在连接…"
+          }
+        }
+      }
+    },
     "整形" : {
       "localizations" : {
         "en" : {
@@ -4385,30 +7236,46 @@
         }
       }
     },
-    "文字の大きさ、折り返し、行番号、整形は %@ メニューにあります。" : {
+    "文字の大きさ" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Text size, line wrapping, line numbers and formatting are in the %@ menu."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "文字の大きさ、折り返し、行番号、整形は %@ メニューにあります。"
+            "value" : "Text Size"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "글자 크기, 줄 바꿈, 행 번호, 포맷은 %@ 메뉴에 있습니다."
+            "value" : "텍스트 크기"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "文字大小、自动换行、行号和格式化位于 %@ 菜单中。"
+            "value" : "文字大小"
+          }
+        }
+      }
+    },
+    "文字の大きさ、折り返し、行番号は「設定」（%@ メニュー、⌘,）にあります。整形は %@ メニューにあります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text size, wrapping and line numbers are in Settings (the %1$@ menu, or ⌘,). Format is in the %2$@ menu."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "텍스트 크기, 줄 바꿈, 줄 번호는 설정(%1$@ 메뉴, ⌘,)에 있습니다. 서식 정리는 %2$@ 메뉴에 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字大小、换行和行号在设置中（%1$@ 菜单或 ⌘,）。格式化在 %2$@ 菜单中。"
           }
         }
       }
@@ -4749,28 +7616,6 @@
         }
       }
     },
-    "時間制限なしを許可しますか？" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow No Time Limit?"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "시간 제한 없음을 허용하겠습니까?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "要允许无时间限制吗？"
-          }
-        }
-      }
-    },
     "時間制限なしを許可（上級者向け）" : {
       "localizations" : {
         "en" : {
@@ -4789,6 +7634,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "允许无时间限制（高级）"
+          }
+        }
+      }
+    },
+    "時間制限なしを許可しますか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow No Time Limit?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시간 제한 없음을 허용하겠습니까?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要允许无时间限制吗？"
           }
         }
       }
@@ -4893,34 +7760,6 @@
         }
       }
     },
-    "標準入力は、コンソール下部の入力欄に入力します。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Type standard input in the field at the bottom of the console."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "標準入力は、コンソール下部の入力欄に入力します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "표준 입력은 콘솔 아래쪽 입력란에 입력합니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在控制台底部的输入栏中输入标准输入。"
-          }
-        }
-      }
-    },
     "標準入力（先に入力しておくこともできます）" : {
       "localizations" : {
         "en" : {
@@ -4949,6 +7788,34 @@
         }
       }
     },
+    "標準入力は、コンソール下部の入力欄に入力します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type standard input in the field at the bottom of the console."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標準入力は、コンソール下部の入力欄に入力します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표준 입력은 콘솔 아래쪽 입력란에 입력합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在控制台底部的输入栏中输入标准输入。"
+          }
+        }
+      }
+    },
     "次の候補" : {
       "localizations" : {
         "en" : {
@@ -4973,6 +7840,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "下一个建议"
+          }
+        }
+      }
+    },
+    "残り %lld 項目" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld items left"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld개 항목 남음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还剩 %lld 项"
           }
         }
       }
@@ -5117,6 +8006,29 @@
         }
       }
     },
+    "移動が終わるまで、ファイルの編集と実行はできません。" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files can’t be edited or run until the move finishes."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이동이 끝날 때까지 파일을 편집하거나 실행할 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移动完成前无法编辑或运行文件。"
+          }
+        }
+      }
+    },
     "移動できなかった項目があります:" : {
       "localizations" : {
         "en" : {
@@ -5135,6 +8047,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "有些项目无法移动："
+          }
+        }
+      }
+    },
+    "種類が変更されたファイル" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File type changed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "유형이 변경된 파일"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "类型已更改的文件"
           }
         }
       }
@@ -5167,6 +8101,28 @@
         }
       }
     },
+    "競合しているファイル" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conflicted file"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충돌한 파일"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有冲突的文件"
+          }
+        }
+      }
+    },
     "等しくない" : {
       "localizations" : {
         "en" : {
@@ -5191,6 +8147,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不等于"
+          }
+        }
+      }
+    },
+    "終わるまで、ファイルの編集と実行はできません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files can’t be edited or run until it finishes."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끝날 때까지 파일을 편집하거나 실행할 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成前无法编辑或运行文件。"
           }
         }
       }
@@ -5251,7 +8229,30 @@
         }
       }
     },
+    "行番号を表示" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Line Numbers"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "줄 번호 표시"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示行号"
+          }
+        }
+      }
+    },
     "行番号を隠す" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5275,6 +8276,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隐藏行号"
+          }
+        }
+      }
+    },
+    "表示" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示"
           }
         }
       }
@@ -5335,6 +8358,73 @@
         }
       }
     },
+    "複製しています…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloning…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복제 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在克隆…"
+          }
+        }
+      }
+    },
+    "複製できません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t Clone"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복제할 수 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法克隆"
+          }
+        }
+      }
+    },
+    "複製を開始" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clone"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복제"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "克隆"
+          }
+        }
+      }
+    },
     "角かっこ（閉じ）" : {
       "localizations" : {
         "en" : {
@@ -5391,6 +8481,50 @@
         }
       }
     },
+    "設定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置"
+          }
+        }
+      }
+    },
+    "設定…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置…"
+          }
+        }
+      }
+    },
     "許可" : {
       "localizations" : {
         "en" : {
@@ -5409,6 +8543,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "允许"
+          }
+        }
+      }
+    },
+    "認証" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Authentication"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인증"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "认证"
+          }
+        }
+      }
+    },
+    "認証に失敗しました。ユーザー名とトークンを確認してください。GitHub では、リポジトリへの書き込み権限がある個人用アクセストークンが必要です。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Authentication failed. Check the user name and token. GitHub needs a personal access token that can write to the repository."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인증에 실패했습니다. 사용자 이름과 토큰을 확인하십시오. GitHub에서는 저장소에 쓰기 권한이 있는 개인 액세스 토큰이 필요합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "认证失败。请检查用户名和令牌。GitHub 需要具有仓库写入权限的个人访问令牌。"
           }
         }
       }
@@ -5437,6 +8615,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加"
+          }
+        }
+      }
+    },
+    "追加: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가됨: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加：%@"
+          }
+        }
+      }
+    },
+    "追加されたファイル" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added file"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가된 파일"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加的文件"
           }
         }
       }

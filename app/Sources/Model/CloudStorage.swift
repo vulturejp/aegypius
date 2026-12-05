@@ -57,11 +57,15 @@ enum CloudStorage {
     /// Moves the items of `from` into `to` (into or out of iCloud), renaming
     /// on a name clash. Blocks; run it off the main thread. Returns the
     /// new URL of each moved item and the errors.
-    static func moveItems(from: URL, to: URL, toCloud: Bool) -> (moved: [URL: URL], errors: [String]) {
+    static func moveItems(from: URL, to: URL, toCloud: Bool,
+                          progress: (_ done: Int, _ total: Int) -> Void = { _, _ in }) -> (moved: [URL: URL], errors: [String]) {
         var moved: [URL: URL] = [:]
         var errors: [String] = []
         let fm = FileManager.default
-        for item in movableItems(in: from) {
+        let items = movableItems(in: from)
+        progress(0, items.count)
+        for (i, item) in items.enumerated() {
+            defer { progress(i + 1, items.count) }
             var dest = to.appendingPathComponent(item.lastPathComponent)
             var n = 2
             while fm.fileExists(atPath: dest.path) {
@@ -87,62 +91,152 @@ enum CloudStorage {
 
 /// Watches the iCloud folder: downloads every item that is not on the device
 /// yet, keeps the local version of a conflict, and reports changes.
-@MainActor
-final class CloudSync: NSObject {
+///
+/// Everything runs on a private queue: while iCloud uploads or downloads,
+/// the query reports progress for every item (thousands with a project's
+/// vendor folder) every half second, which kept the main thread busy and
+/// froze the app. Only the items in each update are looked at, and the main
+/// thread hears only of what it shows: items added or removed (or brought to
+/// the device), and how many are still uploading.
+final class CloudSync: NSObject, @unchecked Sendable {
     private let query = NSMetadataQuery()
-    private let onChange: () -> Void
-    private var refreshTask: Task<Void, Never>?
+    private let queue: OperationQueue = {
+        let q = OperationQueue()
+        q.maxConcurrentOperationCount = 1
+        q.qualityOfService = .utility
+        q.name = "CloudSync"
+        return q
+    }()
+    private let onChange: @MainActor () -> Void
+    private let onStatus: @MainActor (_ uploads: Int, _ downloads: Set<String>) -> Void
+    private var observers: [NSObjectProtocol] = []
 
-    init(onChange: @escaping () -> Void) {
+    // Accessed on `queue` only.
+    private var notUploaded: Set<URL> = []
+    private var notDownloaded: Set<URL> = []
+    private var lastReportedUploads = -1
+    private var lastReportedDownloads: Set<URL>?
+
+    /// `onChange`: the folder's listing may have changed. `onStatus`: the
+    /// number of items not uploaded yet and the paths of those not on the
+    /// device yet, when they change (after the first gathering).
+    init(onChange: @escaping @MainActor () -> Void,
+         onStatus: @escaping @MainActor (_ uploads: Int, _ downloads: Set<String>) -> Void = { _, _ in }) {
         self.onChange = onChange
+        self.onStatus = onStatus
         super.init()
         query.searchScopes = [NSMetadataQueryUbiquitousDocumentsScope]
         query.predicate = NSPredicate(format: "%K LIKE '*'", NSMetadataItemFSNameKey)
         query.notificationBatchingInterval = 0.5
-        NotificationCenter.default.addObserver(self, selector: #selector(update),
-                                               name: .NSMetadataQueryDidFinishGathering, object: query)
-        NotificationCenter.default.addObserver(self, selector: #selector(update),
-                                               name: .NSMetadataQueryDidUpdate, object: query)
+        query.operationQueue = queue
+        let center = NotificationCenter.default
+        observers = [
+            center.addObserver(forName: .NSMetadataQueryDidFinishGathering, object: query, queue: nil) { [weak self] _ in
+                self?.gathered()
+            },
+            center.addObserver(forName: .NSMetadataQueryDidUpdate, object: query, queue: nil) { [weak self] note in
+                self?.updated(note)
+            },
+        ]
     }
 
-    func start() { if !query.isStarted { query.start() } }
+    deinit {
+        observers.forEach(NotificationCenter.default.removeObserver)
+    }
 
-    func stop() { query.stop() }
+    /// The query is started and stopped on its operation queue.
+    func start() {
+        queue.addOperation { [query] in if !query.isStarted { query.start() } }
+    }
 
-    @objc private func update() {
+    func stop() {
+        queue.addOperation { [query] in query.stop() }
+    }
+
+    private func gathered() {
         query.disableUpdates()
         defer { query.enableUpdates() }
+        notUploaded = []
+        notDownloaded = []
         for case let item as NSMetadataItem in query.results {
-            guard let url = item.value(forAttribute: NSMetadataItemURLKey) as? URL else { continue }
-            let status = item.value(forAttribute: NSMetadataUbiquitousItemDownloadingStatusKey) as? String
-            if status == NSMetadataUbiquitousItemDownloadingStatusNotDownloaded {
+            handle(item)
+        }
+        report(listingChanged: true)
+    }
+
+    private func updated(_ note: Notification) {
+        let info = note.userInfo ?? [:]
+        let added = info[NSMetadataQueryUpdateAddedItemsKey] as? [NSMetadataItem] ?? []
+        let changed = info[NSMetadataQueryUpdateChangedItemsKey] as? [NSMetadataItem] ?? []
+        let removed = info[NSMetadataQueryUpdateRemovedItemsKey] as? [NSMetadataItem] ?? []
+        var listingChanged = !added.isEmpty || !removed.isEmpty
+        for item in removed {
+            guard let url = Self.url(of: item) else { continue }
+            notUploaded.remove(url)
+            notDownloaded.remove(url)
+        }
+        for item in added + changed {
+            if handle(item) { listingChanged = true }
+        }
+        report(listingChanged: listingChanged)
+    }
+
+    /// Records the item's state and asks for its download or resolves its
+    /// conflict. Returns true when it has just been brought to the device.
+    @discardableResult
+    private func handle(_ item: NSMetadataItem) -> Bool {
+        guard let url = Self.url(of: item) else { return false }
+        if item.value(forAttribute: NSMetadataItemContentTypeKey) as? String == "public.folder" {
+            return false // folders: only their files are uploaded and downloaded
+        }
+        if item.value(forAttribute: NSMetadataUbiquitousItemIsUploadedKey) as? Bool == false {
+            notUploaded.insert(url)
+        } else {
+            notUploaded.remove(url)
+        }
+        var arrived = false
+        let status = item.value(forAttribute: NSMetadataUbiquitousItemDownloadingStatusKey) as? String
+        if status == NSMetadataUbiquitousItemDownloadingStatusNotDownloaded {
+            if notDownloaded.insert(url).inserted {
                 try? FileManager.default.startDownloadingUbiquitousItem(at: url)
             }
-            if item.value(forAttribute: NSMetadataUbiquitousItemHasUnresolvedConflictsKey) as? Bool == true {
-                Self.keepCurrentVersion(of: url)
-            }
+        } else if notDownloaded.remove(url) != nil {
+            arrived = true
         }
-        scheduleRefresh() // items added, removed, changed or downloaded
+        if item.value(forAttribute: NSMetadataUbiquitousItemHasUnresolvedConflictsKey) as? Bool == true {
+            Self.keepCurrentVersion(of: url)
+        }
+        return arrived
+    }
+
+    private func report(listingChanged: Bool) {
+        let pending = notUploaded.count
+        let downloadsChanged = notDownloaded != lastReportedDownloads
+        let pendingChanged = pending != lastReportedUploads || downloadsChanged
+        lastReportedUploads = pending
+        lastReportedDownloads = notDownloaded
+        // Real paths: the query may report /private/var for /var.
+        let downloads = Set(notDownloaded.map { $0.resolvingSymlinksInPath().path })
+        guard listingChanged || pendingChanged else { return }
+        Task { @MainActor [onChange, onStatus] in
+            if listingChanged { onChange() }
+            if pendingChanged { onStatus(pending, downloads) }
+        }
+    }
+
+    private static func url(of item: NSMetadataItem) -> URL? {
+        (item.value(forAttribute: NSMetadataItemURLKey) as? URL)?.standardizedFileURL
     }
 
     /// The version on the device wins; the others are removed (they stay in
     /// the iCloud history only as long as the system keeps it).
     private static func keepCurrentVersion(of url: URL) {
         let coordinator = NSFileCoordinator(filePresenter: nil)
-        coordinator.coordinate(writingItemAt: url, options: .forDeleting, error: nil) { url in
+        coordinator.coordinate(writingItemAt: url, options: [], error: nil) { url in
             for v in NSFileVersion.unresolvedConflictVersionsOfItem(at: url) ?? [] {
                 v.isResolved = true
             }
             try? NSFileVersion.removeOtherVersionsOfItem(at: url)
-        }
-    }
-
-    private func scheduleRefresh() {
-        refreshTask?.cancel()
-        refreshTask = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(300))
-            guard !Task.isCancelled else { return }
-            self?.onChange()
         }
     }
 }

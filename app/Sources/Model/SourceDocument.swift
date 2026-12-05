@@ -28,6 +28,9 @@ final class SourceDocument: ObservableObject {
 
     var name: String { url.lastPathComponent }
 
+    /// Posted after a file is written (object: its URL), e.g. for the git badges.
+    static let didSave = Notification.Name("SourceDocument.didSave")
+
     init(url: URL, projectRoot: URL? = nil) {
         self.url = url
         self.projectRoot = projectRoot
@@ -56,6 +59,7 @@ final class SourceDocument: ObservableObject {
         do {
             try text.write(to: url, atomically: true, encoding: .utf8)
             savedModificationDate = Self.modificationDate(url)
+            NotificationCenter.default.post(name: Self.didSave, object: url)
         } catch {
             // The file may have been deleted from the Files app; ignore.
         }

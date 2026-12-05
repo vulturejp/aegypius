@@ -46,8 +46,8 @@ struct AboutView: View {
             .navigationTitle("このアプリについて")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("完了") { dismiss() }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close) { dismiss() }
                 }
             }
         }
@@ -121,5 +121,9 @@ struct License: Identifiable {
                 homepage: "https://github.com/tree-sitter/tree-sitter", file: "tree-sitter"),
         License(name: "tree-sitter-go", kind: "MIT License", copyright: "Copyright (c) 2014 Max Brunsfeld",
                 homepage: "https://github.com/tree-sitter/tree-sitter-go", file: "tree-sitter-go"),
+        License(name: "libgit2", kind: "GPL v2（リンク例外付き）",
+                copyright: "Copyright (C) the libgit2 contributors",
+                note: "v1.9.7 を変更せずに使用しています。同梱の zlib・PCRE・llhttp などのライセンスも含みます。",
+                homepage: "https://libgit2.org", file: "libgit2"),
     ]
 }

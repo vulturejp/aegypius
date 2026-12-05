@@ -7,6 +7,16 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		4490835409F0405B66E59705 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 239F174B0CD992974D502176 /* SettingsView.swift */; };
+		B9D4C544346E2381FD8CF8E4 /* GitHubTokenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A9D2592ADEC6276ADC472E2 /* GitHubTokenView.swift */; };
+		CDFBA2A511E28D5A52609BF6 /* GitHubAccount.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3258175727341B2D4B29A7BC /* GitHubAccount.swift */; };
+		CE4C99C41DD172C7197393A1 /* RemoteViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAEE0B33BB53A2B49177A8 /* RemoteViews.swift */; };
+		CF016D48F2DCAA391CCC5BAC /* CredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C28FB93512E6A44BEA05D66C /* CredentialStore.swift */; };
+		711D76726A3A2FF1D8AC4C45 /* CloneRepositoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A497CC2A180FD79A293F5277 /* CloneRepositoryView.swift */; };
+		97FB48B11868C4587D73A908 /* libgit2.txt in Resources */ = {isa = PBXBuildFile; fileRef = 653405FFD74261FCF4A00CAE /* libgit2.txt */; };
+		C735C2AABB919E5229F2A064 /* DiffView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C83E7249146BB9323ABC46A /* DiffView.swift */; };
+		AB5735F72337CDF4C8C3F39E /* SourceControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE4EAF9F24A833190D20D2E0 /* SourceControlView.swift */; };
+		16D6B9B5C1FE2CE6F4763D1A /* SourceControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C8E796D5BD461933EDD4C70 /* SourceControl.swift */; };
 		03F0BFAFD63B096A9B6E065A /* TextSizeMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EF514F8BBECFB9A6FFAA5C8 /* TextSizeMenu.swift */; };
 		03FCE6D405ECACCBC26CCD0A /* app.txt in Resources */ = {isa = PBXBuildFile; fileRef = 920DD10C5FCEAAA1F2CDCB6F /* app.txt */; };
 		09E599D6F0E9E04D78B68282 /* HelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2675F5DDF4F63ED12F9B7DD /* HelpView.swift */; };
@@ -23,6 +33,7 @@
 		5CC9C48A7AF8737DE723CBA4 /* TreeSitterGoQueries in Frameworks */ = {isa = PBXBuildFile; productRef = 5266F49E8A59607183AA93B6 /* TreeSitterGoQueries */; };
 		67B4573BDBF1E69894D28BB1 /* golang-x.txt in Resources */ = {isa = PBXBuildFile; fileRef = 5865997169462ACC9FB7E80C /* golang-x.txt */; };
 		6DC69EE6E3A80DFD4196B150 /* EditorScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12F50EEF5F2AC2AAC8EF77FD /* EditorScreen.swift */; };
+		6A1C0E2F4B7D9A3E5C8F1B20 /* GitKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6A1C0E2F4B7D9A3E5C8F1B21 /* GitKit */; };
 		743DCD8D294CE441EA92D901 /* Runestone in Frameworks */ = {isa = PBXBuildFile; productRef = 0FC7E7948D99C02AA56DCA0D /* Runestone */; };
 		77CF39346DAE46354FDD6F37 /* Templates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B3BD6225DA4BBB092ED0757 /* Templates.swift */; };
 		78A4F3BCB3C98029036053AB /* Runner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EEC937BA1BBB05748A6B0B0 /* Runner.swift */; };
@@ -52,6 +63,16 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		239F174B0CD992974D502176 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		4A9D2592ADEC6276ADC472E2 /* GitHubTokenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubTokenView.swift; sourceTree = "<group>"; };
+		3258175727341B2D4B29A7BC /* GitHubAccount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubAccount.swift; sourceTree = "<group>"; };
+		AAAAEE0B33BB53A2B49177A8 /* RemoteViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteViews.swift; sourceTree = "<group>"; };
+		C28FB93512E6A44BEA05D66C /* CredentialStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialStore.swift; sourceTree = "<group>"; };
+		A497CC2A180FD79A293F5277 /* CloneRepositoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloneRepositoryView.swift; sourceTree = "<group>"; };
+		653405FFD74261FCF4A00CAE /* libgit2.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = libgit2.txt; sourceTree = "<group>"; };
+		5C83E7249146BB9323ABC46A /* DiffView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiffView.swift; sourceTree = "<group>"; };
+		FE4EAF9F24A833190D20D2E0 /* SourceControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceControlView.swift; sourceTree = "<group>"; };
+		4C8E796D5BD461933EDD4C70 /* SourceControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceControl.swift; sourceTree = "<group>"; };
 		097F2DC41EC94FB7981FD86E /* MainApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainApp.swift; sourceTree = "<group>"; };
 		0B3BD6225DA4BBB092ED0757 /* Templates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Templates.swift; sourceTree = "<group>"; };
 		0EF514F8BBECFB9A6FFAA5C8 /* TextSizeMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextSizeMenu.swift; sourceTree = "<group>"; };
@@ -104,12 +125,23 @@
 				7C09339663A580D821DC1335 /* TreeSitterGo in Frameworks */,
 				5CC9C48A7AF8737DE723CBA4 /* TreeSitterGoQueries in Frameworks */,
 				F5F55988B33B8DFDD52B8A54 /* Playground.xcframework in Frameworks */,
+				6A1C0E2F4B7D9A3E5C8F1B20 /* GitKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		0EAA124AEDE241B316CE6EED /* Git */ = {
+			isa = PBXGroup;
+			children = (
+				3258175727341B2D4B29A7BC /* GitHubAccount.swift */,
+				C28FB93512E6A44BEA05D66C /* CredentialStore.swift */,
+				4C8E796D5BD461933EDD4C70 /* SourceControl.swift */,
+			);
+			path = Git;
+			sourceTree = "<group>";
+		};
 		0094DA87ED7D72A817A12D57 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
@@ -153,6 +185,12 @@
 		38D06FA55540AA256BAB03D1 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				239F174B0CD992974D502176 /* SettingsView.swift */,
+				4A9D2592ADEC6276ADC472E2 /* GitHubTokenView.swift */,
+				AAAAEE0B33BB53A2B49177A8 /* RemoteViews.swift */,
+				A497CC2A180FD79A293F5277 /* CloneRepositoryView.swift */,
+				5C83E7249146BB9323ABC46A /* DiffView.swift */,
+				FE4EAF9F24A833190D20D2E0 /* SourceControlView.swift */,
 				175F217F849B949BC4D01C4F /* AboutView.swift */,
 				21D5429BC34C793C04A31199 /* ConsolePanel.swift */,
 				12F50EEF5F2AC2AAC8EF77FD /* EditorScreen.swift */,
@@ -203,6 +241,7 @@
 		98C5D3A69695353E33A81D7C /* Licenses */ = {
 			isa = PBXGroup;
 			children = (
+				653405FFD74261FCF4A00CAE /* libgit2.txt */,
 				920DD10C5FCEAAA1F2CDCB6F /* app.txt */,
 				461B355B7BB73FB6C6F4A473 /* go.txt */,
 				5865997169462ACC9FB7E80C /* golang-x.txt */,
@@ -235,6 +274,7 @@
 		F640C96536C4211D007CFA69 /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				0EAA124AEDE241B316CE6EED /* Git */,
 				097F2DC41EC94FB7981FD86E /* MainApp.swift */,
 				5B3820703D90E946EB1199FD /* Core */,
 				0BE5442311E43B8957DD08EB /* Editor */,
@@ -265,6 +305,7 @@
 				0FC7E7948D99C02AA56DCA0D /* Runestone */,
 				980FEB46F49E1C661E30BCF5 /* TreeSitterGo */,
 				5266F49E8A59607183AA93B6 /* TreeSitterGoQueries */,
+				6A1C0E2F4B7D9A3E5C8F1B21 /* GitKit */,
 			);
 			productName = App;
 			productReference = 1A7A6272DCA6AE095777E073 /* Aegypius.app */;
@@ -280,12 +321,13 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					BCE9DE34C85FCBFE75B41A0B = {
+						DevelopmentTeam = BM6CVHACP9;
 						ProvisioningStyle = Automatic;
 					};
 				};
 			};
 			buildConfigurationList = 2E5039662BA15540F8CA2A58 /* Build configuration list for PBXProject "Aegypius" */;
-			developmentRegion = ja;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
@@ -299,6 +341,7 @@
 			packageReferences = (
 				042EF9BC45F856D694293BB0 /* XCRemoteSwiftPackageReference "Runestone" */,
 				66C7908AEFBDDD8C6BD325EC /* XCRemoteSwiftPackageReference "TreeSitterLanguages" */,
+				6A1C0E2F4B7D9A3E5C8F1B22 /* XCLocalSwiftPackageReference "Packages/GitKit" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = E91D518491AF52269403D010 /* Products */;
@@ -315,6 +358,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				97FB48B11868C4587D73A908 /* libgit2.txt in Resources */,
 				DA42EC1A818B38BF5A5AC2CA /* AppShortcuts.xcstrings in Resources */,
 				9FF3EF0362C1C857DE79CFC5 /* Assets.xcassets in Resources */,
 				895E336D4172AEA789ED8C03 /* InfoPlist.xcstrings in Resources */,
@@ -339,6 +383,15 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4490835409F0405B66E59705 /* SettingsView.swift in Sources */,
+				B9D4C544346E2381FD8CF8E4 /* GitHubTokenView.swift in Sources */,
+				CDFBA2A511E28D5A52609BF6 /* GitHubAccount.swift in Sources */,
+				CE4C99C41DD172C7197393A1 /* RemoteViews.swift in Sources */,
+				CF016D48F2DCAA391CCC5BAC /* CredentialStore.swift in Sources */,
+				711D76726A3A2FF1D8AC4C45 /* CloneRepositoryView.swift in Sources */,
+				C735C2AABB919E5229F2A064 /* DiffView.swift in Sources */,
+				AB5735F72337CDF4C8C3F39E /* SourceControlView.swift in Sources */,
+				16D6B9B5C1FE2CE6F4763D1A /* SourceControl.swift in Sources */,
 				E8FBDAF47EB8379A1A6D251C /* AboutView.swift in Sources */,
 				B67A0209144EE56D09FA8077 /* AppSettings.swift in Sources */,
 				FBE1C1ECA3E9F1419188A3AC /* CloudStorage.swift in Sources */,
@@ -378,8 +431,7 @@
 				CODE_SIGN_ENTITLEMENTS = Generated/App.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
-				DEVELOPMENT_TEAM = BM6CVHACP9;
+				CURRENT_PROJECT_VERSION = 3;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
@@ -391,12 +443,15 @@
 					"@executable_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.1;
 				OTHER_LDFLAGS = "-lresolv";
 				PRODUCT_NAME = "$(APP_PRODUCT_NAME)";
 				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 2;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -472,8 +527,7 @@
 				CODE_SIGN_ENTITLEMENTS = Generated/App.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
-				DEVELOPMENT_TEAM = BM6CVHACP9;
+				CURRENT_PROJECT_VERSION = 3;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
@@ -485,12 +539,15 @@
 					"@executable_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.1;
 				OTHER_LDFLAGS = "-lresolv";
 				PRODUCT_NAME = "$(APP_PRODUCT_NAME)";
 				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 2;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -573,6 +630,13 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		6A1C0E2F4B7D9A3E5C8F1B22 /* XCLocalSwiftPackageReference "Packages/GitKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/GitKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCRemoteSwiftPackageReference section */
 		042EF9BC45F856D694293BB0 /* XCRemoteSwiftPackageReference "Runestone" */ = {
 			isa = XCRemoteSwiftPackageReference;
@@ -593,6 +657,10 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		6A1C0E2F4B7D9A3E5C8F1B21 /* GitKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = GitKit;
+		};
 		0FC7E7948D99C02AA56DCA0D /* Runestone */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 042EF9BC45F856D694293BB0 /* XCRemoteSwiftPackageReference "Runestone" */;

@@ -112,6 +112,8 @@ struct CodeEditor: UIViewRepresentable {
     var showsLineNumbers = true
     var keyBarKeys: [KeyBarKey] = KeyBarKey.keys(from: "")
     var hidesKeyBar = false
+    /// Off while the file is being moved (into or out of iCloud).
+    var isEditable = true
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -162,6 +164,10 @@ struct CodeEditor: UIViewRepresentable {
         c.parent = self
         c.accessory.keysHidden = hidesKeyBar
         c.accessory.setKeys(keyBarKeys)
+        if view.isEditable != isEditable {
+            if !isEditable { view.resignFirstResponder() }
+            view.isEditable = isEditable
+        }
         if view.showLineNumbers != showsLineNumbers {
             view.showLineNumbers = showsLineNumbers
             view.textContainerInset.left = Self.leftInset(showsLineNumbers)

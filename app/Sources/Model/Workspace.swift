@@ -21,16 +21,37 @@ final class Workspace: ObservableObject {
     @Published private(set) var files: [FileNode] = []
     @Published var selection: URL?
     @Published var lastError: String?
-    /// Files are being moved into or out of iCloud.
-    @Published private(set) var isMoving = false
+    /// The files being moved into or out of iCloud Drive (a sheet that
+    /// cannot be dismissed covers the app meanwhile).
+    struct MoveProgress: Equatable {
+        var toCloud: Bool
+        /// Top-level items moved, of `total` (0 while iCloud is looked up).
+        var done = 0
+        var total = 0
+    }
+    @Published private(set) var moveProgress: MoveProgress?
+    /// Items in the iCloud folder not uploaded yet, and the most there were
+    /// since the uploads started (for the progress ring).
+    @Published private(set) var pendingUploads = 0
+    @Published private(set) var uploadTotal = 0
+    /// Paths (real, symlinks resolved) of iCloud items not on the device
+    /// yet; they are being downloaded.
+    @Published private(set) var pendingDownloads: Set<String> = []
+    @Published private(set) var downloadTotal = 0
 
     @Published private(set) var directory: URL
     /// The folder is the iCloud Drive one.
-    var isICloud: Bool { directory != CloudStorage.localDocuments }
+    var isICloud: Bool {
+        #if DEBUG
+        // UI-test hook: `-icloudui` shows the iCloud status without iCloud.
+        if ProcessInfo.processInfo.arguments.contains("-icloudui") { return true }
+        #endif
+        return directory != CloudStorage.localDocuments
+    }
     private var cloudSync: CloudSync?
 
     /// Files the editor can open (text formats).
-    static let editableExtensions: Set<String> = ["go", "mod", "sum", "txt", "md", "json", "yaml", "yml", "toml", "csv", "html", "xml", "tmpl"]
+    nonisolated static let editableExtensions: Set<String> = ["go", "mod", "sum", "txt", "md", "json", "yaml", "yml", "toml", "csv", "html", "xml", "tmpl"]
 
     init(directory: URL = CloudStorage.launchDirectory) {
         self.directory = directory.standardizedFileURL
@@ -43,6 +64,17 @@ final class Workspace: ObservableObject {
         if CloudStorage.isEnabled {
             Task { await openICloud() }
         }
+        #if DEBUG
+        // UI-test hook: `-uploading` shows the upload status.
+        // UI-test hooks: `-moving` shows the move sheet.
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("-uploading") { pendingUploads = 42; uploadTotal = 60 }
+        if args.contains("-downloading") {
+            pendingDownloads = Set((1...12).map { "/debug/\($0)" })
+            downloadTotal = 30
+        }
+        if args.contains("-moving") { moveProgress = MoveProgress(toCloud: true, done: 3, total: 8) }
+        #endif
     }
 
     // MARK: iCloud
@@ -66,17 +98,35 @@ final class Workspace: ObservableObject {
 
     private func startCloudSync() {
         guard cloudSync == nil else { return }
-        let sync = CloudSync { [weak self] in self?.refresh() }
+        let sync = CloudSync(onChange: { [weak self] in self?.refreshInBackground() },
+                             onStatus: { [weak self] uploads, downloads in
+                                 self?.syncStatus(uploads: uploads, downloads: downloads)
+                             })
         sync.start()
         cloudSync = sync
+    }
+
+    private func syncStatus(uploads: Int, downloads: Set<String>) {
+        guard cloudSync != nil else { return }
+        pendingUploads = uploads
+        uploadTotal = uploads == 0 ? 0 : max(uploadTotal, uploads)
+        if pendingDownloads != downloads { pendingDownloads = downloads }
+        downloadTotal = downloads.isEmpty ? 0 : max(downloadTotal, downloads.count)
     }
 
     /// Moves every file into the iCloud Drive folder (on) or back to the
     /// device (off), and keeps the open file selected.
     func setICloud(_ on: Bool) async {
-        guard on != isICloud, !isMoving else { return }
-        isMoving = true
-        defer { isMoving = false }
+        guard on != isICloud, moveProgress == nil else { return }
+        moveProgress = MoveProgress(toCloud: on)
+        defer { moveProgress = nil }
+        // The query would report every item leaving or entering the folder.
+        cloudSync?.stop()
+        cloudSync = nil
+        pendingUploads = 0
+        uploadTotal = 0
+        pendingDownloads = []
+        downloadTotal = 0
         let target: URL
         if on {
             guard let docs = await CloudStorage.resolveDocuments() else {
@@ -89,11 +139,14 @@ final class Workspace: ObservableObject {
         }
         let from = directory
         let result = await Task.detached(priority: .userInitiated) {
-            CloudStorage.moveItems(from: from, to: target, toCloud: on)
+            CloudStorage.moveItems(from: from, to: target, toCloud: on) { done, total in
+                Task { @MainActor [weak self] in
+                    guard self?.moveProgress != nil else { return }
+                    self?.moveProgress = MoveProgress(toCloud: on, done: done, total: total)
+                }
+            }
         }.value
         let old = selection
-        cloudSync?.stop()
-        cloudSync = nil
         UserDefaults.standard.set(on, forKey: CloudStorage.enabledKey)
         directory = target
         refresh()
@@ -110,7 +163,35 @@ final class Workspace: ObservableObject {
 
     // MARK: Listing
 
+    /// Lists the folder now (after a change made by the app).
     func refresh() {
+        apply(Self.list(directory))
+    }
+
+    private var listTask: Task<Void, Never>?
+
+    /// Lists the folder off the main thread (after iCloud changed it).
+    func refreshInBackground() {
+        listTask?.cancel()
+        let dir = directory
+        listTask = Task { [weak self] in
+            let listing = await Task.detached(priority: .utility) { Self.list(dir) }.value
+            guard !Task.isCancelled, let self, self.directory == dir else { return }
+            self.apply(listing)
+        }
+    }
+
+    /// Publishes a listing; an unchanged one is not published again, so the
+    /// sidebar and editor are not redrawn.
+    private func apply(_ listing: (projects: [FileNode], files: [FileNode])) {
+        if projects != listing.projects { projects = listing.projects }
+        if files != listing.files { files = listing.files }
+        if let s = selection, !exists(s) {
+            selection = files.first?.url ?? firstFile(in: projects)
+        }
+    }
+
+    nonisolated private static func list(_ directory: URL) -> (projects: [FileNode], files: [FileNode]) {
         let fm = FileManager.default
         let urls = (try? fm.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles])) ?? []
         var ps: [FileNode] = []
@@ -124,14 +205,10 @@ final class Workspace: ObservableObject {
                 fs.append(FileNode(url: url, isDirectory: false, isProject: false))
             }
         }
-        projects = ps.sorted(by: Self.order)
-        files = fs.sorted(by: Self.order)
-        if let s = selection, !exists(s) {
-            selection = files.first?.url ?? firstFile(in: projects)
-        }
+        return (ps.sorted(by: order), fs.sorted(by: order))
     }
 
-    private func children(of dir: URL) -> [FileNode] {
+    nonisolated private static func children(of dir: URL) -> [FileNode] {
         let urls = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles])) ?? []
         var out: [FileNode] = []
         for url in urls.map(\.standardizedFileURL) {
@@ -153,12 +230,21 @@ final class Workspace: ObservableObject {
         }
     }
 
-    private static func order(_ a: FileNode, _ b: FileNode) -> Bool {
+    nonisolated private static func order(_ a: FileNode, _ b: FileNode) -> Bool {
         a.name.localizedStandardCompare(b.name) == .orderedAscending
+    }
+
+    nonisolated private static func isDirectory(_ url: URL) -> Bool {
+        (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
     }
 
     private func isDirectory(_ url: URL) -> Bool {
         (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
+    }
+
+    /// A project folder (not a folder inside one).
+    private func isProject(_ url: URL) -> Bool {
+        projects.contains { $0.url.path == url.standardizedFileURL.path }
     }
 
     private func exists(_ url: URL) -> Bool {
@@ -244,6 +330,26 @@ final class Workspace: ObservableObject {
         }
     }
 
+    /// Items of `project` still downloading from iCloud Drive.
+    func pendingDownloads(in project: URL) -> Int {
+        let prefix = project.resolvingSymlinksInPath().path + "/"
+        return pendingDownloads.count { $0.hasPrefix(prefix) }
+    }
+
+    /// A free folder name for a new project (e.g. a clone): "name", "name 2", …
+    func newProjectURL(named name: String) -> URL {
+        uniqueURL(in: directory, base: Self.sanitize(name), ext: nil)
+    }
+
+    /// Lists the folder again and opens a file of `project` (main.go if any).
+    func open(project: URL) {
+        refresh()
+        // By path: listed folder URLs end in "/", a built one may not.
+        if let node = projects.first(where: { $0.url.path == project.standardizedFileURL.path }) {
+            selection = firstFile(in: [node])
+        }
+    }
+
     private func uniqueURL(in dir: URL, base: String, ext: String?) -> URL {
         func make(_ name: String) -> URL {
             let u = dir.appendingPathComponent(name)
@@ -276,6 +382,7 @@ final class Workspace: ObservableObject {
         }
         do {
             try FileManager.default.moveItem(at: url, to: dest)
+            if isProject(url) { GitDirectories.move(from: url, to: dest) } // its repository goes with it
             if let s = selection, s == url || s.path.hasPrefix(url.path + "/") {
                 selection = URL(fileURLWithPath: dest.path + s.path.dropFirst(url.path.count))
             }
@@ -300,7 +407,9 @@ final class Workspace: ObservableObject {
 
     func delete(_ url: URL) {
         do {
+            let project = isProject(url)
             try FileManager.default.removeItem(at: url)
+            if project { GitDirectories.remove(forProject: url) }
         } catch {
             lastError = error.localizedDescription
         }

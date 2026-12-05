@@ -11,13 +11,13 @@ struct HelpView: View {
                     item("doc.badge.plus", "サイドバーの \(Image(systemName: "doc.badge.plus")) で、ファイルまたはプロジェクトを作成します。プロジェクトは go.mod を含むフォルダで、複数のファイルやパッケージを扱えます。")
                     item("play.fill", "\(Image(systemName: "play.fill")) でコードを実行します。実行中は \(Image(systemName: "stop.fill")) で停止できます。")
                     item("exclamationmark.circle", "エラーは入力中に表示されます。タップすると該当する行へ移動します。")
-                    item("folder", "ファイルは「ファイル」アプリの「このiPad内 › \(AppInfo.name)」に保存されます。\(Image(systemName: "ellipsis")) メニューの「iCloud Drive に保存」をオンにすると、「iCloud Drive › \(AppInfo.name)」に移動し、ほかのデバイスと同期します。")
+                    item("folder", "ファイルは「ファイル」アプリの「\(AppInfo.onThisDevice) › \(AppInfo.name)」に保存されます。「設定」の「iCloud Drive に保存」をオンにすると、「iCloud Drive › \(AppInfo.name)」に移動し、ほかのデバイスと同期します。")
                 }
                 .font(.callout)
                 Section("編集") {
                     item("text.badge.plus", "入力候補はキーボードの上に表示されます。タップすると入力されます。")
-                    item("curlybraces", "キーボードの上に表示するキーは、「キーボードの上のキー」で変更できます。")
-                    item("textformat.size", "文字の大きさ、折り返し、行番号、整形は \(Image(systemName: "ellipsis")) メニューにあります。")
+                    item("curlybraces", "キーボードの上に表示するキーは、「設定」の「キーボードの上のキー」で変更できます。")
+                    item("textformat.size", "文字の大きさ、折り返し、行番号は「設定」（\(Image(systemName: "ellipsis")) メニュー、⌘,）にあります。整形は \(Image(systemName: "ellipsis")) メニューにあります。")
                     item("text.badge.minus", "選択した行をコメントにする / 戻すには、⌘/ か \(Image(systemName: "ellipsis")) メニューを使います。キーボードの上に「//」キーを追加することもできます。")
                     item("arrow.uturn.backward", "取り消しとやり直しは、画面上部の \(Image(systemName: "arrow.uturn.backward")) \(Image(systemName: "arrow.uturn.forward")) で行えます。")
                 }
@@ -38,6 +38,7 @@ struct HelpView: View {
                     key("⌘.", "停止")
                     key("⌘U", "テスト")
                     key("⌘/", "コメントにする / 戻す")
+                    key("⌘,", "設定")
                     key("⌘N", "新規ファイル")
                     key("⇧⌘F", "整形")
                     key("⌘+ / ⌘− / ⌘0", "文字を大きく / 小さく / 100%")
@@ -51,8 +52,8 @@ struct HelpView: View {
             .navigationTitle("ヘルプ")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("完了") { dismiss() }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close) { dismiss() }
                 }
             }
         }

@@ -18,7 +18,15 @@ struct EditorScreen: View {
     /// Files are kept in iCloud Drive; the menu item moves them.
     var isICloud = false
     var onSetICloud: (Bool) -> Void = { _ in }
-    @State private var confirmICloud: Bool?
+    /// Files moving into or out of iCloud, or uploading (a progress ring
+    /// in the toolbar). While they move, the file can be neither edited nor run.
+    var transfer: FileTransfer? = nil
+    @State private var showTransfer = false
+    /// Opens Source Control (git) of the file's project; nil for a
+    /// single-file program, which has none.
+    var onShowSourceControl: (() -> Void)? = nil
+    /// Files are moving into or out of iCloud, or git is working on them.
+    private var isMoving: Bool { transfer?.locksFiles ?? false }
     @State private var missingImports: [String] = []
     @State private var showRunSettings = false
     @StateObject private var controller = EditorController()
@@ -35,8 +43,11 @@ struct EditorScreen: View {
     @AppStorage(AppSettings.hideLineNumbersKey) private var hideLineNumbers = false
     @AppStorage(AppSettings.keyBarKeysKey) private var keyBarKeys = ""
     @AppStorage(AppSettings.hideKeyBarKey) private var hideKeyBar = false
-    @State private var showKeyBarSettings = false
     @State private var showAbout = false
+    @State private var showSettings = false
+    /// Where Settings opens (UI-test hooks open a page directly).
+    @State private var settingsPath: [SettingsView.Page] = []
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var showHelp = false
     @State private var showModules = false
     /// Height of the software keyboard over this screen (0 when hidden or
@@ -69,11 +80,12 @@ struct EditorScreen: View {
                            wrapsLines: wrapLines,
                            showsLineNumbers: !hideLineNumbers,
                            keyBarKeys: KeyBarKey.keys(from: keyBarKeys),
-                           hidesKeyBar: hideKeyBar)
+                           hidesKeyBar: hideKeyBar,
+                           isEditable: !isMoving)
                     .ignoresSafeArea(.container, edges: .bottom)
                 floatingPanels(maxConsoleHeight: consoleMaxHeight(geo.size.height - covered))
                     .padding(.horizontal, Self.panelMargin)
-                    .padding(.bottom, Self.panelMargin + covered)
+                    .padding(.bottom, bottomMargin(covered: covered))
                     .animation(.snappy(duration: 0.25), value: covered)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { overlayHeight = $0 }
             }
@@ -107,33 +119,30 @@ struct EditorScreen: View {
             // Typing while the editor already had focus (e.g. after a run).
             hideConsoleForTyping()
         }
-        .alert(confirmICloud == true ? "ファイルを iCloud Drive に移動しますか？" : "ファイルをこの iPad に戻しますか？",
-               isPresented: Binding(get: { confirmICloud != nil }, set: { if !$0 { confirmICloud = nil } })) {
-            Button(confirmICloud == true ? "iCloud Drive に移動" : "この iPad に移動") {
-                if let on = confirmICloud {
-                    document.save()
-                    onSetICloud(on)
-                }
-                confirmICloud = nil
-            }
-            Button("キャンセル", role: .cancel) { confirmICloud = nil }
-        } message: {
-            Text(confirmICloud == true
-                 ? "すべてのファイルとプロジェクトを「iCloud Drive › \(AppInfo.name)」に移動し、同じ Apple アカウントのほかのデバイスと同期します。ダウンロードしたパッケージ（Modules）はこの iPad に保存されたままです。"
-                 : "iCloud Drive のファイルとプロジェクトを「このiPad内 › \(AppInfo.name)」に移動します。ほかのデバイスからは参照できなくなります。")
-        }
         .sheet(isPresented: $showAbout) { AboutView() }
+        .sheet(isPresented: $showSettings) {
+            SettingsView(isICloud: isICloud, onSetICloud: { on in
+                document.save()
+                onSetICloud(on)
+            }, path: settingsPath)
+            .presentationSizing(.page)
+        }
         .sheet(isPresented: $showHelp) { HelpView() }
         .sheet(isPresented: $showModules) { ModulesView(modules: modules) }
-        .sheet(isPresented: $showKeyBarSettings) { KeyBarSettingsView() }
+        // Narrow screens: Run Settings comes from the ⋯ menu, as a sheet.
+        .sheet(isPresented: Binding(get: { compact && showRunSettings }, set: { showRunSettings = $0 })) {
+            RunSettingsView(settings: settings, fileURL: argsKey, isProject: document.projectRoot != nil)
+        }
         #if DEBUG
         .onAppear {
             let args = ProcessInfo.processInfo.arguments
             if args.contains("-about") { showAbout = true }
+            if args.contains("-settings") { showSettings = true }
+            if args.contains("-accounts") { showSettings = true }
             if args.contains("-help") { showHelp = true }
             if args.contains("-modules") { showModules = true }
-            if args.contains("-keybar") { showKeyBarSettings = true }
-            if args.contains("-icloudconfirm") { confirmICloud = true }
+            if args.contains("-keybar") { settingsPath = [.keyBar]; showSettings = true }
+            if args.contains("-transfer") { showTransfer = true }
         }
         #endif
         .onChange(of: runner.state) { _, state in
@@ -143,13 +152,14 @@ struct EditorScreen: View {
                 document.diagnostics = [d]
             }
         }
-        .onChange(of: fontScale) {
-            TextSizeMenu.refreshVisibleMenu(percent: fontPercent,
-                                            canShrink: fontScale > AppSettings.fontScales.first!,
-                                            canGrow: fontScale < AppSettings.fontScales.last!)
-        }
+        .background { textSizeShortcuts }
         .onDisappear { document.save() }
         .onAppear {
+            // On iPhone the console hides while typing unless the user chose otherwise.
+            if UIDevice.current.userInterfaceIdiom == .phone,
+               UserDefaults.standard.object(forKey: "hideConsole") == nil {
+                hideConsole = true
+            }
             modules.project = document.projectRoot
             updateMissingImports()
             if let line = initialLine {
@@ -197,6 +207,18 @@ struct EditorScreen: View {
         #endif
     }
 
+    /// Icon only on iPhone, where the bar is narrow; title and icon otherwise.
+    @ViewBuilder
+    private func runLabel(_ title: LocalizedStringKey, _ icon: String) -> some View {
+        if compact {
+            Label(title, systemImage: icon).labelStyle(.iconOnly)
+        } else {
+            Label(title, systemImage: icon).labelStyle(.titleAndIcon)
+        }
+    }
+
+    private var compact: Bool { sizeClass == .compact }
+
     private var screenTitle: String {
         document.projectRef.map { "\($0.root.lastPathComponent) › \($0.file)" } ?? document.name
     }
@@ -204,14 +226,19 @@ struct EditorScreen: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItemGroup(placement: .secondaryAction) {
-            textSizeControl
-            Toggle(isOn: $wrapLines) {
-                Label("右端で折り返す", systemImage: "text.word.spacing")
+            if compact {
+                // iPhone: the bar has no room for these; keep Run visible.
+                Button("取り消す", systemImage: "arrow.uturn.backward", action: controller.undo)
+                    .disabled(!controller.canUndo)
+                Button("やり直す", systemImage: "arrow.uturn.forward", action: controller.redo)
+                    .disabled(!controller.canRedo)
+                Divider()
+                // The bar has no room for these either.
+                Button("パッケージ…", systemImage: "shippingbox") { showModules = true }
+                    .disabled(isMoving)
+                Button("実行設定…", systemImage: "slider.horizontal.3") { showRunSettings = true }
+                Divider()
             }
-            Toggle(isOn: $hideLineNumbers) {
-                Label("行番号を隠す", systemImage: "list.number")
-            }
-            Divider()
             Button("整形", systemImage: "text.alignleft", action: format)
                 .disabled(!document.isGo)
                 .keyboardShortcut("f", modifiers: [.command, .shift])
@@ -220,55 +247,80 @@ struct EditorScreen: View {
                 Label("入力中はコンソールを隠す", systemImage: "terminal")
             }
             .keyboardShortcut("c", modifiers: [.command, .shift])
-            Toggle(isOn: $showCompletions) {
-                Label("入力候補を表示", systemImage: "text.badge.plus")
+            Divider()
+            Button("設定…", systemImage: "gearshape") {
+                settingsPath = []
+                showSettings = true
             }
-            Toggle(isOn: Binding(get: { isICloud }, set: { confirmICloud = $0 })) {
-                Label("iCloud Drive に保存", systemImage: "icloud")
-            }
-            Button("キーボードの上のキー…", systemImage: "keyboard") { showKeyBarSettings = true }
+            .keyboardShortcut(",", modifiers: .command)
             Button("ヘルプ", systemImage: "questionmark.circle") { showHelp = true }
             Button("このアプリについて", systemImage: "info.circle") { showAbout = true }
         }
-        ToolbarItemGroup(placement: .primaryAction) {
-            Button("取り消す", systemImage: "arrow.uturn.backward", action: controller.undo)
-                .disabled(!controller.canUndo)
-            Button("やり直す", systemImage: "arrow.uturn.forward", action: controller.redo)
-                .disabled(!controller.canRedo)
+        if !compact {
+            ToolbarItemGroup(placement: .primaryAction) {
+                Button("取り消す", systemImage: "arrow.uturn.backward", action: controller.undo)
+                    .disabled(!controller.canUndo)
+                Button("やり直す", systemImage: "arrow.uturn.forward", action: controller.redo)
+                    .disabled(!controller.canRedo)
+            }
+            ToolbarSpacer(.fixed, placement: .primaryAction)
         }
-        ToolbarSpacer(.fixed, placement: .primaryAction)
-        ToolbarItem(placement: .primaryAction) {
-            Button("パッケージ", systemImage: "shippingbox") { showModules = true }
-        }
-        ToolbarItem(placement: .primaryAction) {
-            Button("実行設定", systemImage: "slider.horizontal.3") { showRunSettings = true }
-                .popover(isPresented: $showRunSettings) {
-                    RunSettingsView(settings: settings, fileURL: argsKey, isProject: document.projectRoot != nil)
-                        .frame(minWidth: 400, idealWidth: 440, minHeight: 560, idealHeight: 580)
+        if let transfer {
+            ToolbarItem(placement: .primaryAction) {
+                Button { showTransfer = true } label: {
+                    TransferRing(transfer: transfer)
                 }
+                .accessibilityLabel(transfer.title)
+                .accessibilityValue(transfer.detail)
+                .popover(isPresented: $showTransfer) {
+                    TransferPopover(transfer: transfer)
+                        .presentationCompactAdaptation(.popover)
+                }
+            }
+            ToolbarSpacer(.fixed, placement: .primaryAction)
+        }
+        if let onShowSourceControl {
+            ToolbarItem(placement: .primaryAction) {
+                Button("ソース管理", systemImage: "arrow.triangle.branch", action: onShowSourceControl)
+                    .disabled(isMoving)
+                    .keyboardShortcut("c", modifiers: [.command, .option])
+            }
+        }
+        if !compact {
+            ToolbarItem(placement: .primaryAction) {
+                Button("パッケージ", systemImage: "shippingbox") { showModules = true }
+                    .disabled(isMoving)
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Button("実行設定", systemImage: "slider.horizontal.3") { showRunSettings = true }
+                    .popover(isPresented: $showRunSettings) {
+                        RunSettingsView(settings: settings, fileURL: argsKey, isProject: document.projectRoot != nil)
+                            .frame(minWidth: 400, idealWidth: 440, minHeight: 560, idealHeight: 580)
+                    }
+            }
         }
         ToolbarSpacer(.fixed, placement: .primaryAction)
         ToolbarItem(placement: .primaryAction) {
             if runner.isRunning {
                 Button(action: runner.stop) {
-                    Label("停止", systemImage: "stop.fill")
-                        .labelStyle(.titleAndIcon)
+                    runLabel("停止", "stop.fill")
                 }
                 .buttonStyle(.glassProminent)
                 .tint(.red)
                 .keyboardShortcut(".", modifiers: .command)
             } else {
                 Button(action: run) {
-                    Label("実行", systemImage: "play.fill")
-                        .labelStyle(.titleAndIcon)
+                    runLabel("実行", "play.fill")
                 }
                 .buttonStyle(.glassProminent)
+                .disabled(isMoving)
                 .keyboardShortcut("r", modifiers: .command)
             }
         }
         if hasTests && !runner.isRunning {
             ToolbarItem(placement: .primaryAction) {
                 Button("テスト", systemImage: "checkmark.diamond", action: runTests)
+                    .disabled(isMoving)
                     .keyboardShortcut("u", modifiers: .command)
             }
         }
@@ -296,46 +348,26 @@ struct EditorScreen: View {
                    onFinish: onRunFinished)
     }
 
-    /// "A 100% A": smaller, the current size (tap for 100%), larger. The menu
-    /// stays open so the size can be changed step by step.
-    private var textSizeControl: some View {
-        ControlGroup {
-            Button {
-                stepFontScale(-1)
-            } label: {
-                Label("文字を小さく", systemImage: "textformat.size.smaller")
-            }
-            .disabled(fontScale <= AppSettings.fontScales.first!)
-            .keyboardShortcut("-", modifiers: .command)
-            Button { fontScale = 1 } label: {
-                Label {
-                    Text(verbatim: "\(fontPercent)%")
-                } icon: {
-                    Image(uiImage: TextSizeMenu.image(percent: fontPercent))
-                        .renderingMode(.original)
-                }
-            }
-            .keyboardShortcut("0", modifiers: .command)
-            .accessibilityLabel("文字の大きさを100%に戻す")
-            Button {
-                stepFontScale(1)
-            } label: {
-                Label("文字を大きく", systemImage: "textformat.size.larger")
-            }
-            .disabled(fontScale >= AppSettings.fontScales.last!)
-            .keyboardShortcut("+", modifiers: .command)
+    /// ⌘− ⌘0 ⌘+ change the text size (also set in Settings). The buttons
+    /// are invisible: only their shortcuts are used.
+    private var textSizeShortcuts: some View {
+        ZStack {
+            Button("文字を小さく") { stepFontScale(-1) }
+                .keyboardShortcut("-", modifiers: .command)
+            Button("文字の大きさを100%に戻す") { fontScale = 1 }
+                .keyboardShortcut("0", modifiers: .command)
+            Button("文字を大きく") { stepFontScale(1) }
+                .keyboardShortcut("+", modifiers: .command)
         }
-        .controlGroupStyle(.compactMenu)
-        .menuActionDismissBehavior(.disabled)
+        .opacity(0)
+        .frame(width: 0, height: 0)
+        .accessibilityHidden(true)
     }
 
     private var fontPercent: Int { Int((fontScale * 100).rounded()) }
 
     private func stepFontScale(_ direction: Int) {
-        let steps = AppSettings.fontScales
-        let i = steps.firstIndex { $0 >= fontScale - 0.001 } ?? steps.count - 1
-        let current = abs(steps[min(i, steps.count - 1)] - fontScale) < 0.001 ? i : (direction > 0 ? i - 1 : i)
-        fontScale = steps[max(0, min(steps.count - 1, current + direction))]
+        fontScale = AppSettings.fontScale(fontScale, step: direction)
     }
 
     /// Banners and the console float over the editor as Liquid Glass; the
@@ -366,11 +398,25 @@ struct EditorScreen: View {
     /// the system's floating sidebar).
     static let panelMargin: CGFloat = 10
 
+    /// Space under the floating panels: above the keyboard when it is up.
+    /// Otherwise the panel margin, as the floating sidebar's (iPad); on
+    /// iPhone above the home indicator, clear of the rounded screen corners
+    /// (the console button sits in the corner).
+    private func bottomMargin(covered: CGFloat) -> CGFloat {
+        if covered > 0 { return Self.panelMargin + covered }
+        guard UIDevice.current.userInterfaceIdiom == .phone else { return Self.panelMargin }
+        let safeBottom = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?
+            .keyWindow?.safeAreaInsets.bottom ?? 0
+        return max(Self.panelMargin, safeBottom)
+    }
+
     /// The console keeps the height the user gave it (drag its top edge)
     /// and just moves up with the keyboard; it only shrinks when it would
     /// not fit under the toolbar.
     private func consoleMaxHeight(_ free: CGFloat) -> CGFloat {
-        keyboardHeight > 160 ? min(max(consoleHeight, free * 0.7), free - 70) : free * 0.7
+        // iPhone: the keyboard leaves little room; never cover most of the code.
+        if compact && keyboardHeight > 160 { return max(free * 0.35, 110) }
+        return keyboardHeight > 160 ? min(max(consoleHeight, free * 0.7), free - 70) : free * 0.7
     }
 
     /// Height of this screen hidden by the keyboard (and its bar).
@@ -605,6 +651,7 @@ struct RunSettingsView: View {
     let fileURL: URL
     var isProject = false
     @State private var confirmUnlimited = false
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
@@ -645,7 +692,7 @@ struct RunSettingsView: View {
                     Text("「制限なし」で実行したプログラムは、終了するか停止ボタンを押すまで動作し続けます。ロック（sync.Mutex、WaitGroup など）で待機中に停止したプログラムは、使用中のメモリやポートが解放されず、アプリの再起動が必要になる場合があります。")
                 }
                 Section {
-                    Label(isProject ? LocalizedStringKey("このiPad内 › \(AppInfo.name) › \(fileURL.lastPathComponent)") : LocalizedStringKey("このiPad内 › \(AppInfo.name)"), systemImage: "folder")
+                    Label(isProject ? "\(AppInfo.onThisDevice) › \(AppInfo.name) › \(fileURL.lastPathComponent)" : "\(AppInfo.onThisDevice) › \(AppInfo.name)", systemImage: "folder")
                 } header: {
                     Text("作業ディレクトリ")
                 } footer: {
@@ -654,6 +701,155 @@ struct RunSettingsView: View {
             }
             .navigationTitle("実行設定")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                // Settings apply as they change: closing is all there is
+                // (a popover also closes by tapping outside).
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close) { dismiss() }
+                }
+            }
         }
+    }
+}
+
+/// The toolbar's status icon (like Files and Safari downloads):
+/// - files moving into or out of iCloud Drive, or a git operation: a ring,
+///   and the files can be neither edited nor run meanwhile;
+/// - iCloud Drive downloading or uploading: a ring, nothing is locked;
+/// - everything in iCloud Drive: a cloud with a checkmark.
+/// No icon when the files are on the device and nothing is going on.
+struct FileTransfer: Equatable {
+    enum Kind: Equatable { case moving, git, downloading, uploading, synced }
+    var kind: Kind
+    /// The arrow in the ring (or the whole icon when synced).
+    var symbol: String
+    /// 0...1, or nil while the amount is not known (a spinning ring).
+    var fraction: Double?
+    var title: LocalizedStringKey
+    var detail: LocalizedStringKey
+
+    /// The files must not be touched (editing, running, the sidebar).
+    var locksFiles: Bool { kind == .moving || kind == .git }
+
+    @MainActor
+    init?(_ workspace: Workspace, _ sourceControl: SourceControl) {
+        if let p = workspace.moveProgress {
+            kind = .moving
+            symbol = p.toCloud ? "arrow.up" : "arrow.down"
+            fraction = p.total > 0 ? Double(p.done) / Double(p.total) : nil
+            title = p.toCloud ? "iCloud Drive に移動中" : "iCloud Drive から移動中"
+            detail = p.total > 0 ? "\(p.total) 項目中 \(p.done) 項目" : "準備中…"
+        } else if let activity = sourceControl.activity {
+            kind = .git
+            fraction = nil
+            detail = "Git の操作中です"
+            switch activity.kind {
+            case .waitingForICloud:
+                symbol = "arrow.down"
+                title = "iCloud Drive からダウンロード中"
+                detail = "ダウンロードが終わると Git の操作を始めます"
+            case .creating: symbol = "plus"; title = "リポジトリを作成しています…"
+            case .committing: symbol = "checkmark"; title = "コミットしています…"
+            case .discarding: symbol = "arrow.uturn.backward"; title = "変更を取り消しています…"
+            case .pulling: symbol = "arrow.down"; title = "プルしています…"
+            case .pushing: symbol = "arrow.up"; title = "プッシュしています…"
+            case .cloning: symbol = "arrow.down"; title = "複製しています…"
+            }
+        } else if !workspace.pendingDownloads.isEmpty {
+            kind = .downloading
+            symbol = "arrow.down"
+            let total = max(workspace.downloadTotal, workspace.pendingDownloads.count)
+            fraction = Double(total - workspace.pendingDownloads.count) / Double(total)
+            title = "iCloud Drive からダウンロード中"
+            detail = "残り \(workspace.pendingDownloads.count) 項目"
+        } else if workspace.pendingUploads > 0 {
+            kind = .uploading
+            symbol = "arrow.up"
+            let total = max(workspace.uploadTotal, workspace.pendingUploads)
+            fraction = Double(total - workspace.pendingUploads) / Double(total)
+            title = "iCloud Drive にアップロード中"
+            detail = "残り \(workspace.pendingUploads) 項目"
+        } else if workspace.isICloud {
+            kind = .synced
+            symbol = "checkmark.icloud"
+            fraction = 1
+            title = "iCloud Drive と同期済み"
+            detail = "すべてのファイルが iCloud Drive にあります"
+        } else {
+            return nil
+        }
+    }
+
+    static func == (a: Self, b: Self) -> Bool {
+        a.kind == b.kind && a.symbol == b.symbol && a.fraction == b.fraction
+    }
+}
+
+/// A ring that fills as the transfer goes, around an arrow (Safari's
+/// downloads button); a cloud with a checkmark when everything is synced.
+private struct TransferRing: View {
+    let transfer: FileTransfer
+
+    var body: some View {
+        if transfer.kind == .synced {
+            Image(systemName: transfer.symbol)
+                .symbolRenderingMode(.hierarchical)
+                .contentTransition(.symbolEffect(.replace))
+        } else {
+            ring
+        }
+    }
+
+    private var ring: some View {
+        ZStack {
+            Circle()
+                .stroke(.tint.opacity(0.25), lineWidth: 2.5)
+            if let f = transfer.fraction {
+                Circle()
+                    .trim(from: 0, to: max(f, 0.02))
+                    .stroke(.tint, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(.easeOut(duration: 0.3), value: f)
+            } else {
+                Circle()
+                    .trim(from: 0, to: 0.25)
+                    .stroke(.tint, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .phaseAnimator([0.0, 360.0]) { ring, angle in
+                        ring.rotationEffect(.degrees(angle))
+                    } animation: { _ in .linear(duration: 1) }
+            }
+            Image(systemName: transfer.symbol)
+                .font(.system(size: 10, weight: .bold))
+                .foregroundStyle(.tint)
+        }
+        .frame(width: 22, height: 22)
+    }
+}
+
+/// The details under the icon.
+private struct TransferPopover: View {
+    let transfer: FileTransfer
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(transfer.title)
+                .font(.headline)
+            if transfer.kind != .synced {
+                ProgressView(value: transfer.fraction ?? 0)
+            }
+            Text(transfer.detail)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+            if transfer.locksFiles {
+                Text("終わるまで、ファイルの編集と実行はできません。")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding()
+        .frame(width: 300)
     }
 }
