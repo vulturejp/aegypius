@@ -186,7 +186,7 @@ func MissingProjectImports(project, code string) string {
 	out := []string{}
 	st, _ := storeFor(project)
 	for _, p := range fileImports(code) {
-		if isStd(p) || (st != nil && st.local(p)) {
+		if isStd(p) || isBuiltin(p) || (st != nil && st.local(p)) {
 			continue
 		}
 		if st == nil || !pkgInstalled(st.src, p) {
@@ -375,7 +375,7 @@ func (f *fetcher) resolve(pkgs []string, quietMissing bool) error {
 		for len(queue) > 0 {
 			p := queue[0]
 			queue = queue[1:]
-			if seen[p] || isStd(p) || f.st.local(p) {
+			if seen[p] || isStd(p) || isBuiltin(p) || f.st.local(p) {
 				continue
 			}
 			seen[p] = true

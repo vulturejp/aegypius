@@ -6,7 +6,7 @@ struct Templates {
     let fileName: String
     let code: String
 
-    static let all: [Templates] = [hello, empty, loops, structs, goroutines, packages]
+    static let all: [Templates] = [hello, empty, loops, structs, goroutines, packages, database]
 
     static let empty = Templates(title: String(localized: "空のプログラム"), fileName: "main", code: """
     package main
@@ -122,6 +122,56 @@ struct Templates {
     \tid := uuid.New()
     \tfmt.Println("UUID:", id.String())
     \tfmt.Println("version:", id.Version().String())
+    }
+
+    """)
+
+    static let database = Templates(title: String(localized: "SQLite データベース"), fileName: "database", code: """
+    package main
+
+    import (
+    \t"database/sql"
+    \t"fmt"
+    \t"time"
+    )
+
+    // \(String(localized: "SQLite はアプリに組み込まれています。ドライバの import は不要です。"))
+    func main() {
+    \t// \(String(localized: "作業ディレクトリに memo.db を作ります（\":memory:\" ならメモリ上）。"))
+    \tdb, err := sql.Open("sqlite", "memo.db")
+    \tif err != nil {
+    \t\tpanic(err)
+    \t}
+    \tdefer db.Close()
+
+    \t_, err = db.Exec(`CREATE TABLE IF NOT EXISTS memos (
+    \t\tid      INTEGER PRIMARY KEY,
+    \t\tbody    TEXT NOT NULL,
+    \t\tcreated TEXT NOT NULL
+    \t)`)
+    \tif err != nil {
+    \t\tpanic(err)
+    \t}
+
+    \t// \(String(localized: "実行するたびに 1 件増えます（? の値は後ろの引数で渡します）。"))
+    \tnow := time.Now().Format("2006-01-02 15:04:05")
+    \tif _, err := db.Exec("INSERT INTO memos (body, created) VALUES (?, ?)", "Hello, SQLite", now); err != nil {
+    \t\tpanic(err)
+    \t}
+
+    \trows, err := db.Query("SELECT id, body, created FROM memos ORDER BY id")
+    \tif err != nil {
+    \t\tpanic(err)
+    \t}
+    \tdefer rows.Close()
+    \tfor rows.Next() {
+    \t\tvar id int
+    \t\tvar body, created string
+    \t\tif err := rows.Scan(&id, &body, &created); err != nil {
+    \t\t\tpanic(err)
+    \t\t}
+    \t\tfmt.Printf("%d  %s  %s\\n", id, created, body)
+    \t}
     }
 
     """)

@@ -58,6 +58,10 @@ func runProgram(ctx context.Context, st *runState, code string, opts *RunOptions
 	if r := checkBlockedImports(code, FileName); r != nil {
 		return r
 	}
+	if r := checkBuiltinImports(code, FileName, false); r != nil {
+		return r
+	}
+	code = stripBuiltinImports(code)
 	// yaegi v2 reads modules from disk. Downloaded modules are a GOPATH
 	// (<modules dir>/src/<path>), and GOPATH mode needs the program itself
 	// under <GOPATH>/src, so it is written to src/_run/<random> for the run.
@@ -106,6 +110,9 @@ func runProject(ctx context.Context, st *runState, project string, opts *RunOpti
 			fp := filepath.Join(project, filepath.FromSlash(rel), name)
 			src, _ := os.ReadFile(fp)
 			if r := checkBlockedImports(string(src), path.Join(rel, name)); r != nil {
+				return r
+			}
+			if r := checkBuiltinImports(string(src), path.Join(rel, name), true); r != nil {
 				return r
 			}
 		}

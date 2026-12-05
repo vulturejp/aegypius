@@ -109,6 +109,9 @@ type cachedTypes struct {
 }
 
 func (m *moduleImporter) Import(path string) (*types.Package, error) {
+	if isBuiltin(path) {
+		return builtinTypesPackage(path), nil
+	}
 	if m.local(path) {
 		return m.importSource(path, map[string]bool{})
 	}

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		8D7AF4E93B469912C9F94EBE /* sqlite.txt in Resources */ = {isa = PBXBuildFile; fileRef = 8E08468F22B0CB55871876F9 /* sqlite.txt */; };
 		4490835409F0405B66E59705 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 239F174B0CD992974D502176 /* SettingsView.swift */; };
 		B9D4C544346E2381FD8CF8E4 /* GitHubTokenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A9D2592ADEC6276ADC472E2 /* GitHubTokenView.swift */; };
 		CDFBA2A511E28D5A52609BF6 /* GitHubAccount.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3258175727341B2D4B29A7BC /* GitHubAccount.swift */; };
@@ -63,6 +64,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		8E08468F22B0CB55871876F9 /* sqlite.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = sqlite.txt; sourceTree = "<group>"; };
 		239F174B0CD992974D502176 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		4A9D2592ADEC6276ADC472E2 /* GitHubTokenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubTokenView.swift; sourceTree = "<group>"; };
 		3258175727341B2D4B29A7BC /* GitHubAccount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GitHubAccount.swift; sourceTree = "<group>"; };
@@ -241,6 +243,7 @@
 		98C5D3A69695353E33A81D7C /* Licenses */ = {
 			isa = PBXGroup;
 			children = (
+				8E08468F22B0CB55871876F9 /* sqlite.txt */,
 				653405FFD74261FCF4A00CAE /* libgit2.txt */,
 				920DD10C5FCEAAA1F2CDCB6F /* app.txt */,
 				461B355B7BB73FB6C6F4A473 /* go.txt */,
@@ -358,6 +361,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8D7AF4E93B469912C9F94EBE /* sqlite.txt in Resources */,
 				97FB48B11868C4587D73A908 /* libgit2.txt in Resources */,
 				DA42EC1A818B38BF5A5AC2CA /* AppShortcuts.xcstrings in Resources */,
 				9FF3EF0362C1C857DE79CFC5 /* Assets.xcassets in Resources */,
