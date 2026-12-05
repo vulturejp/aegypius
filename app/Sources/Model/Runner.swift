@@ -1,5 +1,7 @@
 import Foundation
-import Playground
+// gomobile's generated types are not marked Sendable; the core is safe to
+// call from any thread.
+@preconcurrency import Playground
 
 /// Runs programs through the Go core on a background thread and publishes
 /// their streamed output. Only one program runs at a time.
@@ -146,7 +148,9 @@ final class Runner: ObservableObject {
 }
 
 /// Receives streamed output and input-wait changes from Go, on a Go thread.
-private final class Sink: NSObject, PlaygroundOutputSinkProtocol {
+/// Its closures are set once and only start main-actor tasks, so it may be
+/// used from Go's threads.
+private final class Sink: NSObject, PlaygroundOutputSinkProtocol, @unchecked Sendable {
     let onWrite: (String) -> Void
     let onWaiting: (Bool) -> Void
     let onListening: (String) -> Void

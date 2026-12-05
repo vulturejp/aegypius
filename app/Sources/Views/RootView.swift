@@ -78,9 +78,10 @@ struct RootView: View {
             sourceControl.refresh() // downloaded files change the git status
         }
         .onAppear {
-            sourceControl.pendingDownloads = { [weak workspace] project in
-                workspace?.pendingDownloads(in: project) ?? 0
-            }
+            // The workspace lives as long as the app (no cycle: it does not
+            // refer to source control).
+            let workspace = workspace
+            sourceControl.pendingDownloads = { project in workspace.pendingDownloads(in: project) }
         }
         .sheet(isPresented: Binding(get: { sourceControl.presentedProject != nil },
                                     set: { if !$0 { sourceControl.presentedProject = nil } })) {

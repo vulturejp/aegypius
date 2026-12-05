@@ -138,13 +138,15 @@ final class Workspace: ObservableObject {
             target = CloudStorage.localDocuments
         }
         let from = directory
-        let result = await Task.detached(priority: .userInitiated) {
-            CloudStorage.moveItems(from: from, to: target, toCloud: on) { done, total in
-                Task { @MainActor [weak self] in
-                    guard self?.moveProgress != nil else { return }
-                    self?.moveProgress = MoveProgress(toCloud: on, done: done, total: total)
-                }
+        // Progress from the moving thread, shown on the main thread.
+        let report: @Sendable (Int, Int) -> Void = { [weak self] done, total in
+            Task { @MainActor in
+                guard let self, self.moveProgress != nil else { return }
+                self.moveProgress = MoveProgress(toCloud: on, done: done, total: total)
             }
+        }
+        let result = await Task.detached(priority: .userInitiated) {
+            CloudStorage.moveItems(from: from, to: target, toCloud: on, progress: report)
         }.value
         let old = selection
         UserDefaults.standard.set(on, forKey: CloudStorage.enabledKey)

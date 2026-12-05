@@ -159,7 +159,7 @@ extension Repository {
         var analysis = git_merge_analysis_t(rawValue: 0)
         var preference = git_merge_preference_t(rawValue: 0)
         var heads: [OpaquePointer?] = [theirs]
-        try heads.withUnsafeMutableBufferPointer { buffer in
+        _ = try heads.withUnsafeMutableBufferPointer { buffer in
             try check(git_merge_analysis(&analysis, &preference, pointer, buffer.baseAddress, 1), "比べられません")
         }
         let theirID = git_annotated_commit_id(theirs)!.pointee
@@ -217,7 +217,7 @@ extension Repository {
         try check(git_checkout_options_init(&checkoutOpts, UInt32(GIT_CHECKOUT_OPTIONS_VERSION)), "checkout options")
         checkoutOpts.checkout_strategy = GIT_CHECKOUT_SAFE.rawValue | GIT_CHECKOUT_ALLOW_CONFLICTS.rawValue
         var heads: [OpaquePointer?] = [theirs]
-        try heads.withUnsafeMutableBufferPointer { buffer in
+        _ = try heads.withUnsafeMutableBufferPointer { buffer in
             try check(git_merge(pointer, buffer.baseAddress, 1, &mergeOpts, &checkoutOpts), "まとめられません")
         }
 

@@ -45,8 +45,8 @@ final class ModuleManager: ObservableObject {
         guard !isFetching else { return FetchResult(error: String(localized: "別のダウンロードを実行中です")) }
         isFetching = true
         progress = String(localized: "準備中…")
-        let update: (String) -> Void = { msg in
-            Task { @MainActor [weak self] in self?.progress = msg }
+        let update: (String) -> Void = { [weak self] msg in
+            Task { @MainActor in self?.progress = msg }
         }
         let result = await Task.detached(priority: .userInitiated) { work(update) }.value
         isFetching = false

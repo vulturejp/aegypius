@@ -7,7 +7,7 @@ APP_PRODUCT_NAME = Aegypius
 // key in project.yml has to match.
 PRODUCT_BUNDLE_IDENTIFIER = jp.vulture.aegypius
 
-MARKETING_VERSION = 1.1
+MARKETING_VERSION = 1.2
 CURRENT_PROJECT_VERSION = 1
 
 // The 10-character team ID of the Apple Developer Program membership
