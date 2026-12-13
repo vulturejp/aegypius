@@ -319,13 +319,63 @@ struct CodeEditor: UIViewRepresentable {
             guard diagnostics != shownDiagnostics, let tv = textView else { return }
             shownDiagnostics = diagnostics
             let ns = tv.text as NSString
-            var seen = Set<Int>()
+            var seen = Set<NSRange>()
             tv.highlightedRanges = diagnostics.compactMap { d in
-                guard d.file == nil, seen.insert(d.line).inserted, var r = ns.rangeOfLine(d.line) else { return nil }
+                guard d.file == nil, let line = ns.rangeOfLine(d.line) else { return nil }
+                // Compile errors: just the token at the reported column.
+                // Runtime errors (and those without a column): the whole line.
+                var r = d.severity == .error && d.col > 0
+                    ? Self.tokenRange(in: ns, line: line, byteColumn: d.col) : line
                 if r.length == 0 { r.length = min(1, ns.length - r.location) }
+                guard seen.insert(r).inserted else { return nil }
                 let color: UIColor = d.severity == .runtime ? .systemOrange : .systemRed
-                return HighlightedRange(id: "diag-\(d.line)", range: r, color: color.withAlphaComponent(0.22), cornerRadius: 3)
+                return HighlightedRange(id: "diag-\(r.location)-\(r.length)", range: r,
+                                        color: color.withAlphaComponent(0.25), cornerRadius: 3)
             }
+        }
+
+        /// The token starting at a Go column (1-based, in UTF-8 bytes) of
+        /// a line: an identifier or number, a string or rune literal, a run
+        /// of operator characters, or else one character. At the end of the
+        /// line (e.g. "expected ';'"), the last character before it.
+        static func tokenRange(in ns: NSString, line: NSRange, byteColumn: Int) -> NSRange {
+            let text = ns.substring(with: line)
+            let utf8 = text.utf8
+            let byteIndex = utf8.index(utf8.startIndex, offsetBy: byteColumn - 1, limitedBy: utf8.endIndex) ?? utf8.endIndex
+            let index = byteIndex.samePosition(in: text.utf16) ?? text.utf16.endIndex
+            var start = text.utf16.distance(from: text.utf16.startIndex, to: index)
+            let chars = Array(text.utf16)
+            let n = chars.count
+            func isBlank(_ c: UInt16) -> Bool { c == 32 || c == 9 || c == 13 }
+            // Past the code on the line: mark its last character.
+            if start >= n || chars[start...].allSatisfy(isBlank) {
+                var i = min(start, n) - 1
+                while i >= 0, isBlank(chars[i]) { i -= 1 }
+                return NSRange(location: line.location + max(i, 0), length: i >= 0 ? 1 : 0)
+            }
+            func isWord(_ c: UInt16) -> Bool {
+                c == 95 || (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c >= 0x80
+            }
+            let operators = Set("+-*/%&|^<>=!:.~".utf16)
+            let c = chars[start]
+            var end = start + 1
+            if isWord(c) {
+                while end < n, isWord(chars[end]) { end += 1 }
+            } else if c == 34 || c == 39 || c == 96 { // " ' `
+                var escaped = false
+                while end < n {
+                    let ch = chars[end]
+                    end += 1
+                    if ch == c && !(escaped && c != 96) { break }
+                    escaped = !escaped && ch == 92 && c != 96
+                }
+            } else if operators.contains(c) {
+                while end < n, operators.contains(chars[end]) { end += 1 }
+            } else if isBlank(c) {
+                while start < n, isBlank(chars[start]) { start += 1 }
+                end = start + 1
+            }
+            return NSRange(location: line.location + start, length: end - start)
         }
 
         // MARK: Completion
