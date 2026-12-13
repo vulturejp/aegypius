@@ -77,8 +77,18 @@ final class KeyboardAccessoryView: UIInputView {
     private static let bottomEdgeMargin: CGFloat = 14
     private var keysBottom: NSLayoutConstraint!
 
+    /// Posted (object: the bar) whenever the bar is laid out, so the editor
+    /// screen can place its panels from where the bar really is.
+    static let didLayoutNotification = Notification.Name("KeyboardAccessoryViewDidLayout")
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        NotificationCenter.default.post(name: Self.didLayoutNotification, object: self)
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
+        defer { NotificationCenter.default.post(name: Self.didLayoutNotification, object: self) }
         guard let window, bounds.height > 0 else { return }
         let atBottom = window.bounds.maxY - convert(bounds, to: window).maxY < 1
         let margin = atBottom ? Self.bottomEdgeMargin : 0

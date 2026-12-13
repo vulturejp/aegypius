@@ -19,6 +19,20 @@ final class EditorController: ObservableObject {
     /// For the Undo / Redo buttons in the toolbar.
     @Published fileprivate(set) var canUndo = false
     @Published fileprivate(set) var canRedo = false
+    /// The line (1-based) being typed on: its errors are held back until
+    /// the caret leaves it, since a half-written line is rarely valid.
+    @Published fileprivate(set) var editingLine: Int?
+
+    /// Shows the errors of the line being typed too (before a run or format).
+    func revealAllDiagnostics() {
+        DispatchQueue.main.async { self.editingLine = nil }
+    }
+
+    fileprivate func setEditingLine(_ line: Int?) {
+        DispatchQueue.main.async {
+            if self.editingLine != line { self.editingLine = line }
+        }
+    }
 
     func undo() {
         textView?.undoManager?.undo()
@@ -89,6 +103,8 @@ final class EditorController: ObservableObject {
         tv.selectedRange = NSRange(location: r.location + r.length, length: 0)
         for ch in s { tv.insertText(String(ch)) }
     }
+
+    func debugDismissKeyboard() { textView?.resignFirstResponder() }
     #endif
 }
 
@@ -259,13 +275,25 @@ struct CodeEditor: UIViewRepresentable {
             completionsDismissed = false
             lastText = textView.text
             parent.text = lastText
+            let line = caretLine(textView)
+            MainActor.assumeIsolated { parent.controller.setEditingLine(line) }
             refreshAccessory()
             let controller = parent.controller
             DispatchQueue.main.async { controller.editCount &+= 1 }
         }
 
         func textViewDidChangeSelection(_ textView: TextView) {
+            // Moved to another line: show the errors of the one left.
+            let line = caretLine(textView)
+            let controller = parent.controller
+            MainActor.assumeIsolated {
+                if let held = controller.editingLine, line != held { controller.setEditingLine(nil) }
+            }
             refreshAccessory()
+        }
+
+        private func caretLine(_ tv: TextView) -> Int? {
+            tv.textLocation(at: tv.selectedRange.location).map { $0.lineNumber + 1 }
         }
 
         func textViewDidBeginEditing(_ textView: TextView) {
@@ -274,6 +302,8 @@ struct CodeEditor: UIViewRepresentable {
 
         func textViewDidEndEditing(_ textView: TextView) {
             setEditing(false)
+            let controller = parent.controller
+            MainActor.assumeIsolated { controller.setEditingLine(nil) }
         }
 
         private func setEditing(_ editing: Bool) {
@@ -411,6 +441,16 @@ protocol CompletionKeyHandler: AnyObject {
 final class EditorTextView: TextView {
     weak var completionKeys: CompletionKeyHandler?
 
+    #if DEBUG
+    /// `-hwkeyboard`: no on-screen keyboard, only the bar at the bottom of
+    /// the screen, as with a hardware keyboard (layout check in the simulator).
+    private static let debugNoKeyboard = ProcessInfo.processInfo.arguments.contains("-hwkeyboard")
+    private lazy var debugEmptyInput = UIView(frame: .zero)
+    override var inputView: UIView? {
+        Self.debugNoKeyboard ? debugEmptyInput : super.inputView
+    }
+    #endif
+
     override var keyCommands: [UIKeyCommand]? {
         let toggle = UIKeyCommand(title: String(localized: "コメントにする / 戻す"), action: #selector(toggleComment),
                                   input: "/", modifierFlags: .command)
@@ -433,6 +473,81 @@ final class EditorTextView: TextView {
         toggleLineComments()
         completionKeys?.editedByCommand()
     }
+    // Runestone's text input view offers Select All but not Select; the
+    // edit menu asks the next responder (this view), so it is added here.
+    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+        if action == #selector(selectWord(_:)) {
+            return isEditing && selectedRange.length == 0 && !text.isEmpty
+        }
+        return super.canPerformAction(action, withSender: sender)
+    }
+
+    /// Selects the word at the caret (or the nearest one on its line, as
+    /// UITextView does) and shows the edit menu for it.
+    @objc(select:) func selectWord(_ sender: Any?) {
+        let ns = text as NSString
+        guard let range = Self.wordRange(in: ns, at: selectedRange.location) else { return }
+        selectedRange = range
+        DispatchQueue.main.async { [weak self] in self?.presentEditMenu(for: range) }
+    }
+
+    private static func wordRange(in ns: NSString, at caret: Int) -> NSRange? {
+        let n = ns.length
+        guard n > 0 else { return nil }
+        func isWord(_ i: Int) -> Bool {
+            let ch = ns.character(at: i)
+            return ch == 95 || (ch >= 48 && ch <= 57) || (ch >= 65 && ch <= 90) || (ch >= 97 && ch <= 122) || ch >= 0x80
+        }
+        func isBlank(_ i: Int) -> Bool {
+            let ch = ns.character(at: i)
+            return ch == 32 || ch == 9 || ch == 10 || ch == 13
+        }
+        func isLineBreak(_ i: Int) -> Bool { ns.character(at: i) == 10 }
+        var loc = min(max(caret, 0), n)
+        // On blanks: take the word before on the same line, else the one after.
+        let onSomething = (loc < n && !isBlank(loc)) || (loc > 0 && !isBlank(loc - 1))
+        if !onSomething {
+            var i = loc - 1
+            while i >= 0, isBlank(i), !isLineBreak(i) { i -= 1 }
+            if i >= 0, !isBlank(i) {
+                loc = i + 1
+            } else {
+                var j = loc
+                while j < n, isBlank(j), !isLineBreak(j) { j += 1 }
+                guard j < n, !isBlank(j) else { return nil }
+                loc = j
+            }
+        }
+        // Prefer the character after the caret, then the one before.
+        let anchor = (loc < n && !isBlank(loc)) ? loc : loc - 1
+        guard anchor >= 0, anchor < n, !isBlank(anchor) else { return nil }
+        let same: (Int) -> Bool = isWord(anchor) ? isWord : { !isWord($0) && !isBlank($0) }
+        var start = anchor, end = anchor + 1
+        while start > 0, same(start - 1) { start -= 1 }
+        while end < n, same(end) { end += 1 }
+        return NSRange(location: start, length: end - start)
+    }
+
+    private func presentEditMenu(for range: NSRange) {
+        guard let start = position(from: beginningOfDocument, offset: range.location),
+              let end = position(from: start, offset: range.length),
+              let textRange = textRange(from: start, to: end),
+              let interaction = Self.editMenuInteraction(in: self) else { return }
+        // In the coordinates of Runestone's text input view, which holds the interaction.
+        let rect = firstRect(for: textRange)
+        let config = UIEditMenuConfiguration(identifier: nil, sourcePoint: CGPoint(x: rect.midX, y: rect.minY))
+        config.preferredArrowDirection = .down
+        interaction.presentEditMenu(with: config)
+    }
+
+    private static func editMenuInteraction(in view: UIView) -> UIEditMenuInteraction? {
+        if let i = view.interactions.lazy.compactMap({ $0 as? UIEditMenuInteraction }).first { return i }
+        for sub in view.subviews {
+            if let i = editMenuInteraction(in: sub) { return i }
+        }
+        return nil
+    }
+
     @objc private func acceptCompletion() { completionKeys?.acceptCompletion() }
     @objc private func nextCompletion() { completionKeys?.moveCompletion(1) }
     @objc private func previousCompletion() { completionKeys?.moveCompletion(-1) }

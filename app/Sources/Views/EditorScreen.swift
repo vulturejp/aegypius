@@ -50,13 +50,10 @@ struct EditorScreen: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var showHelp = false
     @State private var showModules = false
-    /// Height of the software keyboard over this screen (0 when hidden or
-    /// when only the bar of a hardware keyboard is shown).
+    /// Height of this screen covered by the keyboard and its bar (0 when
+    /// hidden). Measured per window, so it holds in Stage Manager and Split
+    /// View, where the window is not the whole screen.
     @State private var keyboardHeight: CGFloat = 0
-    /// Top of the keyboard (with its bar) in window coordinates.
-    @State private var keyboardTop: CGFloat?
-    /// Height of the keyboard bar when the keyboard frame was last reported.
-    @State private var reportedAccessoryHeight: CGFloat = KeyboardAccessoryView.baseHeight
     @State private var dragStart: Double?
 
     /// Height of the floating glass panels over the editor.
@@ -67,11 +64,16 @@ struct EditorScreen: View {
         GeometryReader { geo in
             // SwiftUI's keyboard avoidance misses the completion row, so the
             // layout places everything from the measured keyboard frame.
-            let covered = keyboardCover(geo) + accessoryGrowth
+            let covered = keyboardHeight
             ZStack(alignment: .bottom) {
+                KeyboardOverlapReader { overlap in
+                    guard overlap != keyboardHeight else { return }
+                    keyboardHeight = overlap
+                }
+                .allowsHitTesting(false)
                 CodeEditor(documentID: document.url,
                            text: $document.text,
-                           diagnostics: document.diagnostics,
+                           diagnostics: shownDiagnostics,
                            controller: controller,
                            isGo: document.isGo,
                            project: document.projectRef,
@@ -98,19 +100,6 @@ struct EditorScreen: View {
         .navigationTitle(screenTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
-            guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
-                  let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-                  let window = scene.keyWindow else { return }
-            let inWindow = window.convert(frame, from: scene.screen.coordinateSpace)
-            keyboardTop = inWindow.minY < window.bounds.maxY ? inWindow.minY : nil
-            keyboardHeight = max(0, window.bounds.maxY - inWindow.minY)
-            reportedAccessoryHeight = controller.liveAccessoryHeight
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-            keyboardHeight = 0
-            keyboardTop = nil
-        }
         .onChange(of: controller.isEditing) { _, editing in
             // Focus in the editor (software or hardware keyboard) hides it.
             if editing { hideConsoleForTyping() }
@@ -194,6 +183,11 @@ struct EditorScreen: View {
                 controller.debugType(args[i + 1])
             }
             if let i = args.firstIndex(of: "-type"), i + 1 < args.count { controller.debugType(args[i + 1]) }
+            // `-dismiss`: close the keyboard after typing (layout check).
+            if args.contains("-dismiss") {
+                try? await Task.sleep(for: .seconds(2))
+                controller.debugDismissKeyboard()
+            }
             // `-stdin "a|b|EOF"`: answer each input request with the next item.
             if let i = args.firstIndex(of: "-stdin"), i + 1 < args.count {
                 for item in args[i + 1].split(separator: "|").map(String.init) {
@@ -419,17 +413,11 @@ struct EditorScreen: View {
         return keyboardHeight > 160 ? min(max(consoleHeight, free * 0.7), free - 70) : free * 0.7
     }
 
-    /// Height of this screen hidden by the keyboard (and its bar).
-    private func keyboardCover(_ geo: GeometryProxy) -> CGFloat {
-        guard let top = keyboardTop else { return 0 }
-        return max(0, geo.frame(in: .global).maxY - top)
-    }
-
-    /// How much the keyboard bar grew or shrank (completion row) since the
-    /// system last reported the keyboard frame, which may not include it.
-    private var accessoryGrowth: CGFloat {
-        guard keyboardHeight > 0, controller.isEditing else { return 0 }
-        return controller.accessoryHeight - reportedAccessoryHeight
+    /// The diagnostics on show: compile errors of the line being typed wait
+    /// until the caret leaves it (or a run / format).
+    private var shownDiagnostics: [Diagnostic] {
+        guard let line = controller.editingLine else { return document.diagnostics }
+        return document.diagnostics.filter { $0.file != nil || $0.line != line || $0.severity == .runtime }
     }
 
     /// The console is on screen unless hidden: by a swipe (until the next
@@ -478,11 +466,11 @@ struct EditorScreen: View {
     /// same row (so the panels stay one line high above the keyboard).
     @ViewBuilder
     private var issueRow: some View {
-        let issue = !document.diagnostics.isEmpty && missingImports.isEmpty
+        let issue = !shownDiagnostics.isEmpty && missingImports.isEmpty
         if issue || !consoleShown {
             HStack(spacing: 10) {
                 if issue {
-                    IssueBar(diagnostics: document.diagnostics) { d in
+                    IssueBar(diagnostics: shownDiagnostics) { d in
                         if let file = d.file, let root = document.projectRoot, file != document.projectRef?.file {
                             onOpenFile(root.appendingPathComponent(file), d.line)
                         } else {
@@ -577,6 +565,7 @@ struct EditorScreen: View {
     private func run() {
         document.save()
         consoleVisible = true
+        controller.revealAllDiagnostics()
         let diagnostics = document.checkNow()
         if !diagnostics.isEmpty {
             runner.showBuildErrors(diagnostics, from: document.url, fileLabel: document.projectRef?.file)
@@ -592,6 +581,7 @@ struct EditorScreen: View {
 
     private func format() {
         let formatted = Core.format(document.text)
+        defer { controller.revealAllDiagnostics() }
         if formatted == document.text {
             _ = document.checkNow() // unchanged: show syntax errors, if any
         } else {
@@ -851,5 +841,88 @@ private struct TransferPopover: View {
         }
         .padding()
         .frame(width: 300)
+    }
+}
+
+/// Reports how much of its own frame the keyboard and the editor's bar
+/// cover. The bar's top is measured where it really is on screen (the
+/// keyboard frame the system reports does not follow the bar when its
+/// completion row comes and goes); without a bar on screen, the window's
+/// keyboard layout guide is used. Both hold in Stage Manager and Split View,
+/// where the window is not the whole screen. Place it filling the screen
+/// down to its bottom edge.
+private struct KeyboardOverlapReader: UIViewRepresentable {
+    var onChange: (CGFloat) -> Void
+
+    func makeUIView(context: Context) -> OverlapView {
+        let view = OverlapView()
+        view.onChange = onChange
+        return view
+    }
+
+    func updateUIView(_ view: OverlapView, context: Context) {
+        view.onChange = onChange
+        view.measure()
+    }
+
+    final class OverlapView: UIView {
+        var onChange: ((CGFloat) -> Void)?
+        private let probe = UIView()
+        private var reported: CGFloat = -1
+        private weak var accessory: KeyboardAccessoryView?
+        private var observer: NSObjectProtocol?
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+            probe.isUserInteractionEnabled = false
+            probe.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(probe)
+            // Hidden keyboard: the guide sits at the bottom edge (not the safe area).
+            keyboardLayoutGuide.usesBottomSafeArea = false
+            NSLayoutConstraint.activate([
+                probe.leadingAnchor.constraint(equalTo: leadingAnchor),
+                probe.widthAnchor.constraint(equalToConstant: 1),
+                probe.topAnchor.constraint(equalTo: keyboardLayoutGuide.topAnchor),
+                probe.heightAnchor.constraint(equalToConstant: 1),
+            ])
+            observer = NotificationCenter.default.addObserver(
+                forName: KeyboardAccessoryView.didLayoutNotification, object: nil, queue: .main
+            ) { [weak self] note in
+                MainActor.assumeIsolated {
+                    guard let self, let bar = note.object as? KeyboardAccessoryView else { return }
+                    if bar.window != nil || self.accessory === bar { self.accessory = bar }
+                    self.measure()
+                }
+            }
+        }
+
+        required init?(coder: NSCoder) { fatalError() }
+
+        deinit {
+            if let observer { NotificationCenter.default.removeObserver(observer) }
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            measure()
+        }
+
+        func measure() {
+            guard window != nil else { return }
+            layoutIfNeeded()
+            var overlap = bounds.maxY - probe.frame.minY
+            if let bar = accessory, let barWindow = bar.window, bar.bounds.height > 0,
+               let screen = window?.windowScene?.screen, barWindow.windowScene?.screen === screen {
+                let topOnScreen = bar.convert(CGPoint.zero, to: screen.coordinateSpace)
+                let top = convert(topOnScreen, from: screen.coordinateSpace).y
+                if top < bounds.maxY { overlap = bounds.maxY - top }
+            }
+            overlap = max(0, overlap.rounded())
+            guard overlap != reported else { return }
+            reported = overlap
+            let onChange = onChange
+            DispatchQueue.main.async { onChange?(overlap) }
+        }
     }
 }
